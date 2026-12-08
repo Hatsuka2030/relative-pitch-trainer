@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半音の聞き分けトレーニング</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1f2933; --sub:#5b6770; --line:#d9d5cb;
+  --accent:#2f6f6a; --accent-ink:#ffffff; --ok:#2e7d4f; --ng:#b3412f; --soft:#e9f1ef; --warn:#8a6d1d;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16191b; --card:#20252a; --ink:#e8ecef; --sub:#9aa5ad; --line:#38414a;
+    --accent:#5fb3aa; --accent-ink:#0f1a19; --ok:#6cc58f; --ng:#ef8a77; --soft:#26332f; --warn:#d9b955;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.3rem;margin:8px 0 2px}
+.lead{color:var(--sub);font-size:.9rem;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:1rem;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+label.opt input{margin-top:5px}
+.hint{color:var(--sub);font-size:.82rem}
+select,input[type=text],textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+select{width:auto}
+textarea{resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.big{flex:1;min-width:120px;padding:18px 10px;font-size:1.25rem;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+button.good{border-color:var(--ok);background:var(--soft)}
+button.bad{border-color:var(--ng)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.q-title{font-size:1.05rem;margin:0 0 4px}
+.feedback{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.feedback.ok b{color:var(--ok)} .feedback.ng b{color:var(--ng)}
+.hidden{display:none !important}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600}
+.score{font-size:2rem;font-weight:700}
+.miss{padding:8px 0;border-bottom:1px solid var(--line)}
+.miss:last-child{border-bottom:0}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--soft);font-size:.78rem;margin-left:6px}
+.chip.pass{color:var(--ok)} .chip.lock{color:var(--sub)}
+.stage{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.stage:last-child{border-bottom:0}
+.stage .meta{flex:1;min-width:0}
+.menu li{margin:3px 0}
+.banner{font-size:.85rem;color:var(--accent);margin-bottom:6px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--sub);font-size:.9rem}
+.d-ok{color:var(--ok)} .d-semi{color:var(--warn);font-weight:600} .d-ng{color:var(--ng);font-weight:600}
+.note-item{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.note-item:last-child{border-bottom:0}
+.mono{font-variant-numeric:tabular-nums}
+.key{min-width:46px;padding:10px 6px}
+.key.black{background:var(--soft)}
+.counter{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.counter b{min-width:2.2em;text-align:center;font-size:1.3rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>半音の聞き分けトレーニング</h1>
+  <p class="lead">まず【学習編】で、基準音から「半音何個分」離れた音がどう聞こえるかを聴いて知り、そのあと【実践編】で演習します。音の出る端末で、音量を確認してから始めてください。</p>
+
+  <!-- ホーム -->
+  <section id="home">
+    <div class="card">
+      <h2>【学習編】離れ方を知る（先にここから）</h2>
+      <div class="hint" style="margin-bottom:8px">基準音から「半音何個分」離れた音がどう聞こえるかを、先に聴いて知り、直後の例題10問で確かめます。下の実践編は、ここで知識を入れたあとの演習です。数週間ごとに、実際の曲のサビ2小節を耳コピして、耳コピノートで結果を確かめ、ここの練習が効いているかを確認してください。</div>
+      <div id="lessonList"></div>
+    </div>
+
+    <div class="card">
+      <h2>【実践編】今日の練習（約10〜15分）</h2>
+      <ol class="menu" style="margin:0 0 10px;padding-left:20px">
+        <li>ウォームアップ：ドレミファソの度数当て 5問（最初のステージ中は省略）</li>
+        <li>今日のメイン：いまのステージ 10問</li>
+        <li>弱点の復習：間違えやすい半音ペア 5問（半音のステージに進んだら）</li>
+        <li>耳コピノート：短い旋律（3〜5音）を歌ってから、楽器で探して答え合わせ</li>
+      </ol>
+      <div class="row">
+        <button class="primary" id="btnPlan">今日の練習を始める</button>
+        <button id="btnToTutorial">音で学ぶ：やり方チュートリアル</button>
+        <button id="btnToNotes">耳コピノートへ</button>
+      </div>
+      <div class="hint" id="planInfo" style="margin-top:8px"></div>
+      <div class="hint" id="syncStatus" style="margin-top:4px"></div>
+    </div>
+
+    <div class="card hidden" id="focusCard">
+      <h2>重点ペア（耳コピノートで間違えた半音）</h2>
+      <div id="focusList" style="margin-bottom:8px"></div>
+      <button class="primary" id="btnFocusPractice">重点ペアを練習（10問）</button>
+      <div class="hint" style="margin-top:6px">これらのペアは、ステージの問題でも多めに出ます。×で外せます。</div>
+    </div>
+
+    <div class="card">
+      <h2>開放弦・連鎖トレーニング</h2>
+      <div class="hint" style="margin-bottom:6px">自信のある開放弦を基準にする練習と、前の音を次の基準にして当てていく練習です。ステージの合格とは別です。</div>
+      <div id="extraList"></div>
+    </div>
+
+    <div class="card">
+      <h2>ステージ</h2>
+      <div id="stageList"></div>
+      <div class="hint" style="margin-top:8px">直近20問の正解率が80%以上（10問以上）で、次のステージが開きます。</div>
+    </div>
+
+    <div class="card">
+      <h2>設定・記録</h2>
+      <div class="row">
+        <label>高さ
+          <select id="octave">
+            <option value="2">いちばん低め（C2）：コントラバスの音域に近い</option>
+            <option value="3">低め（C3）</option>
+            <option value="4">ふつう（C4）</option>
+            <option value="5">高め（C5）</option>
+          </select>
+        </label>
+        <label>1回の問題数
+          <select id="count"><option>10</option><option>20</option><option>30</option></select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>基準音「ド」の決め方
+          <select id="tonicMode">
+            <option value="fixed">下の音に固定</option>
+            <option value="anchors">開放弦（レ・ラ・ソ）からランダム</option>
+            <option value="any">毎回ランダム（どの高さでも）</option>
+          </select>
+        </label>
+        <label>固定する音
+          <select id="tonic">
+            <option value="0">C（ド）</option>
+            <option value="2">D（レ・開放弦）</option>
+            <option value="4">E（ミ・開放弦）</option>
+            <option value="7">G（ソ・開放弦）</option>
+            <option value="9">A（ラ・開放弦）</option>
+          </select>
+        </label>
+      </div>
+      <div class="hint">「ド」は、その問題の基準音の呼び名です。開放弦に合わせると、「ド＝レの開放弦」のように練習できます。</div>
+      <label class="opt"><input type="checkbox" id="anchorE">
+        <span>開放弦のミも使う（開放弦テストと、基準音の候補に入れる）</span></label>
+      <label class="opt"><input type="checkbox" id="unlockAll">
+        <span>すべてのステージを最初から開く</span></label>
+      <details>
+        <summary>③④で出題する半音ペア</summary>
+        <div id="pairList" style="margin-top:6px"></div>
+      </details>
+      <div class="row" style="margin-top:12px">
+        <button id="btnFree">自由に聴く</button>
+        <button id="btnStats">成績を見る</button>
+        <button id="btnExport">記録を書き出す（チャットに貼る）</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>練習の手順（おさらい）</h2>
+      <details open>
+        <summary>探すときの順番</summary>
+        <ol style="margin:6px 0 0;padding-left:20px">
+          <li>曲が落ち着く音で、主音を決める</li>
+          <li>長調か短調か、先に決める（暗い響きなら ♭ミ・♭ラ・♭シ を最初の候補に）</li>
+          <li>前後のつながりが不自然な箇所だけ、半音上下で試す</li>
+          <li>見つけた音を階名で書き残し、楽譜と答え合わせする</li>
+        </ol>
+      </details>
+      <details>
+        <summary>練習のコツ</summary>
+        <ul style="margin:6px 0 0;padding-left:20px">
+          <li>聴き取りは、コントラバスの1オクターブ上の音域で行うと分かりやすいです。</li>
+          <li>声で出せる音は、聞き分けやすくなります。聴いたあと、口ずさんでみてください。</li>
+          <li>半音階を順に弾くだけでは、次の音が分かってしまいます。2択で選ぶ練習が中心です。</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section id="lesson" class="card hidden">
+    <h2 id="lsTitle"></h2>
+    <div class="hint" id="lsDesc"></div>
+    <div id="lsPhaseA">
+      <div class="row" style="margin:10px 0;align-items:center">
+        <label>基準音
+          <select id="lsBaseMode">
+            <option value="fixed">同じ基準音（開放弦のレ）</option>
+            <option value="vary">バラバラ（開放弦のレ・ラ・ソ）</option>
+          </select>
+        </label>
+        <label>方向
+          <select id="lsDirMode">
+            <option value="both">上下とも</option>
+            <option value="up">上へのみ</option>
+            <option value="down">下へのみ</option>
+          </select>
+        </label>
+      </div>
+      <h3 style="margin:10px 0 4px">① 聴いて知る</h3>
+      <div class="hint">基準音のあとに、半音いくつぶん離れた音が鳴るか。下のボタンで何度でも聴いてください。声に出して、基準音から目的の音まで歌ってみると定着しやすいです。「目印の曲」は、よく使われる覚え方です。実際に歌って、鳴った音と同じ幅か確かめてください（私は曲を聴いて確認できていません）。</div>
+      <div id="lsExamples" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px"><button id="lsPlayAll">3つを続けて聴く</button></div>
+      <h3 style="margin:16px 0 4px">② 例題10問</h3>
+      <div class="hint">上の3つの離れ方がすべて1回以上は出ます。例題の最中も、上の例は聴き直せます。</div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="lsStart">例題を始める</button>
+        <button class="toHome">ホームへ戻る</button>
+      </div>
+    </div>
+    <div id="lsPhaseB" class="hidden">
+      <div class="hint" id="lsProg"></div>
+      <div class="bar"><i id="lsBar"></i></div>
+      <p class="q-title">基準音から、あとの音まで、半音いくつ分ですか？</p>
+      <div id="lsDir" class="hint" style="font-weight:700"></div>
+      <div class="row" style="margin:8px 0"><button id="lsReplay">もう一度聴く</button></div>
+      <div class="hint" style="margin-top:4px">例を聴き直す（使ってもかまいません）</div>
+      <div class="row" id="lsRef" style="margin:4px 0 10px"></div>
+      <div class="row" id="lsChoices"></div>
+      <div id="lsFeedback" class="feedback hidden"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary hidden" id="lsNext">次へ</button>
+        <button id="lsQuit">やめる</button>
+      </div>
+    </div>
+    <div id="lsPhaseC" class="hidden">
+      <p class="q-title" id="lsScore"></p>
+      <div id="lsMiss" class="hint"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="lsAgain">もう一度</button>
+        <button id="lsNextLesson">次のレッスンへ</button>
+        <button id="lsBackHome">ホームへ戻る</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tutorial" class="card hidden">
+    <h2>音で学ぶ：やり方チュートリアル</h2>
+    <div class="hint">基準音はコントラバスのレ（開放弦）の高さです。ボタンを押すと、基準音が鳴り続ける中で、その音が鳴ります。声を出して一緒に歌ってください。</div>
+
+    <h3 style="margin:16px 0 4px">① 基準音を体に入れる</h3>
+    <p class="hint">基準音を「ド」と決めます。鳴らして、同じ高さを声に出してみましょう。これが、すべての出発点です。</p>
+    <div class="row"><button class="primary" id="tuBase">基準音（ド）を聴く</button></div>
+
+    <h3 style="margin:16px 0 4px">② 各音の「役割」を聴く</h3>
+    <p class="hint">基準音（ド）が鳴り続ける中で、各音を鳴らします。説明の感じを、実際に聴いて確かめてください。</p>
+    <div id="tuDegs"></div>
+    <div class="row" style="margin-top:8px"><button id="tuScale">ドレミファソラシドを順に聴く</button></div>
+
+    <h3 style="margin:16px 0 4px">③ 紛らわしい組み合わせを聴き比べる</h3>
+    <p class="hint">間違えやすい組み合わせを、交互に聴きます。違いが分からなくても、何度か聴いて、「どちらがより落ち着くか」を感じてください。</p>
+    <div id="tuPairs" class="row"></div>
+
+    <h3 style="margin:16px 0 4px">④ 練習の手順</h3>
+    <ol class="menu" style="margin:0 0 10px;padding-left:20px">
+      <li>基準音を、声に出すか頭の中で歌う。</li>
+      <li>あとから鳴る音を、2〜3回聴き返す。落ち着く／ドに戻りたがる／上に行きたがる、のどれに近いかを感じる。</li>
+      <li>近い音を歌ってみて、ドから何番目かを数えて答える。</li>
+      <li>答えたあと、正解の音を必ず声に出す。外れたら、正解と自分の答えを聴き比べる。</li>
+    </ol>
+    <div class="row">
+      <button class="primary" id="tuStart">⓪-1を始める</button>
+      <button class="toHome">ホームへ戻る</button>
+    </div>
+  </section>
+
+  <section id="free" class="card hidden">
+    <h2>自由に聴く</h2>
+    <div class="row" style="margin-bottom:10px"><select id="freePair"></select></div>
+    <div class="row" id="freeBtns"></div>
+    <p class="hint">基準音のあとに続けて鳴らします。2つの音を交互に聴いて、響きの違いを覚えてください。</p>
+    <button class="toHome">ホームへ戻る</button>
+  </section>
+
+  <!-- クイズ -->
+  <section id="quiz" class="card hidden">
+    <div class="banner hidden" id="planBanner"></div>
+    <div class="hint" id="progText"></div>
+    <div class="bar"><i id="progBar"></i></div>
+    <p class="q-title" id="qTitle"></p>
+    <div class="hint" id="qSub"></div>
+    <div class="row" style="margin:10px 0">
+      <button id="btnReplay">もう一度聴く（R）</button>
+      <button id="btnTonic">基準音だけ聴く</button>
+    </div>
+    <div id="degGuide" class="card hidden" style="margin:8px 0;padding:10px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <b style="font-size:14px">各音の感じ（ヒント）</b>
+        <label class="opt" style="font-size:13px"><input type="checkbox" id="guideToggle" checked> 表示する</label>
+      </div>
+      <div id="guideBody" class="hint" style="margin-top:6px"></div>
+    </div>
+    <div class="row" id="choices"></div>
+    <div id="feedback" class="feedback hidden"></div>
+    <div class="row hidden" id="revealBtns" style="margin-top:10px"></div>
+    <div id="afterWrong" class="hidden" style="margin-top:12px">
+      <div class="hint">間違えたので、2つの音を続けて聴き比べました。違いを自分の言葉で一言書いてください（次回から表示されます）。</div>
+      <div class="row" style="margin:6px 0"><button id="btnCompareAB">もう一度、交互に聴く</button></div>
+      <input type="text" id="wordInput" placeholder="例：♭ミは暗い、ミは明るい">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary hidden" id="btnNext">次へ（Enter）</button>
+      <button id="btnQuit">やめる</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="card hidden">
+    <div class="banner hidden" id="resBanner"></div>
+    <h2>結果</h2>
+    <div class="score" id="scoreText"></div>
+    <div class="hint" id="scoreSub"></div>
+    <div id="missList" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary hidden" id="btnNextPlan">次のメニューへ</button>
+      <button class="primary" id="btnAgain">もう一度</button>
+      <button class="toHome">ホームへ</button>
+      <button id="btnResNotes" class="hidden">耳コピノートへ</button>
+    </div>
+  </section>
+
+  <!-- 耳コピノート -->
+  <section id="notes" class="card hidden">
+    <h2>耳コピノート</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button id="tabEx" class="primary">例題で練習</button>
+      <button id="tabFree">自由入力（探した曲）</button>
+    </div>
+
+    <div id="exBox">
+      <div class="row">
+        <select id="exLevel"></select>
+        <select id="exSel"></select>
+      </div>
+      <div class="hint" id="exDesc" style="margin-top:6px"></div>
+      <div class="row" style="margin:8px 0">
+        <button id="btnExPlay">聴く（基準音のあとにメロディ）</button>
+        <select id="exSpeed">
+          <option value="0.6">ふつう</option>
+          <option value="0.9">ゆっくり</option>
+          <option value="0.45">速め</option>
+        </select>
+        <button id="btnExHint">ヒントを見る</button>
+      </div>
+      <div class="hint" id="exHints"></div>
+    </div>
+
+    <p class="hint" style="margin-top:10px">聴こえたメロディや、自分で探した曲の音を、階名で入力してください。音の高さ（オクターブ）は区別しません。<br>書き方：ド レ ミ ファ ソ ラ シ（ひらがなも可）。半音は ♯ や ♭ を音の前に付けます。例：♭ミ、♯ラ。伸ばす「ー」と空白は無視します。例題の基準音は「ド」です。</p>
+    <div style="margin:8px 0"><input type="text" id="noteTitle" placeholder="曲名・箇所（任意）"></div>
+    <div id="builder" style="margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <div class="hint">鳴らして探す：先に頭の中や声で予想してから押すと、練習になります。押すと音が鳴り、並びに追加されます。</div>
+      <div class="row" style="margin:8px 0">
+        <button id="btnBTonic">基準音「ド」</button>
+        <label>高さ
+          <select id="seqOct">
+            <option value="0">基準のまま</option>
+            <option value="-12">1オクターブ下</option>
+            <option value="12">1オクターブ上</option>
+          </select>
+        </label>
+        <label class="opt" style="padding:0"><input type="checkbox" id="flatNotation"><span>♭で表記</span></label>
+      </div>
+      <div id="keys" class="row"></div>
+      <div class="hint" style="margin-top:10px">いまの並び</div>
+      <div id="seqView" class="mono" style="min-height:1.8em;padding:4px 0"></div>
+      <div class="row">
+        <button id="btnSeqPlay">並びを再生</button>
+        <button id="btnSeqBoth">例題→並びを続けて聴く</button>
+        <button id="btnSeqUndo">1つ消す</button>
+        <button id="btnSeqClear">全部消す</button>
+        <button id="btnSeqToAns">答え欄に入れる</button>
+      </div>
+      <div class="counter" style="margin-top:12px">
+        <span>試行錯誤で違った回数</span>
+        <button id="btnTryMinus">−</button><b id="tryCount">0</b><button id="btnTryPlus">＋</button>
+      </div>
+      <div class="hint">「違った」と思うたびに、自分で＋を押してください。数え間違いは−で直せます。保存すると0に戻ります。</div>
+    </div>
+    <div class="hint">自分の答え（耳で探した音）</div>
+    <textarea id="noteGuess" rows="2"></textarea>
+    <div id="actualWrap">
+      <div class="hint" style="margin-top:8px">正解（楽譜の音）</div>
+      <textarea id="noteActual" rows="2"></textarea>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="btnCompare">答え合わせ</button>
+      <button id="btnSaveNote" disabled>この結果を保存</button>
+    </div>
+    <div id="cmpOut" style="margin-top:14px"></div>
+    <h2 style="margin-top:18px">保存したノート</h2>
+    <div id="noteList"></div>
+    <div class="row" style="margin-top:12px"><button class="toHome">ホームへ戻る</button></div>
+  </section>
+
+  <!-- 成績 -->
+  <section id="export" class="card hidden">
+    <h2>記録の書き出し・保存</h2>
+    <div class="hint" id="syncStatus2"></div>
+    <h3 style="margin:12px 0 4px">① 分析用のテキスト（このチャットに貼る用）</h3>
+    <div class="hint">間違えた問題、間違えた組み合わせ（正解→答え）、種類別の正解率、学習編の成績が入っています。</div>
+    <textarea id="exText" rows="14" readonly style="width:100%;margin-top:6px"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button class="primary" id="exCopy">コピーする</button>
+      <button id="exSaveTxt">ファイルに保存（.txt）</button>
+      <button id="exRefresh">更新する</button>
+    </div>
+    <div class="hint" id="exMsg"></div>
+    <h3 style="margin:16px 0 4px">② バックアップ（全データ）</h3>
+    <div class="hint">全データをJSONで書き出します。別の端末や、消えてしまったときの復元に使えます。</div>
+    <div class="row" style="margin-top:6px">
+      <button id="exJsonShow">全データを表示</button>
+      <button id="exSaveJson">ファイルに保存（.json）</button>
+    </div>
+    <textarea id="exJson" rows="6" style="width:100%;margin-top:6px" placeholder="ここに全データのJSONを貼り付けて「復元する」を押すと、記録が元に戻ります"></textarea>
+    <div class="row" style="margin-top:6px"><button id="exRestore">貼り付けた内容から復元する（いまの記録は置き換わります）</button></div>
+    <div class="row" style="margin-top:12px"><button class="toHome">ホームへ戻る</button></div>
+  </section>
+
+  <section id="stats" class="card hidden">
+    <h2>これまでの成績</h2>
+    <div id="statsBody"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="toHome">ホームへ戻る</button>
+      <button id="btnStatsReset">記録を消す</button>
+    </div>
+    <p class="hint">記録はこの端末のブラウザ内に保存されます。ブラウザによっては保存されないことがあります。</p>
+  </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+// ============ データ定義 ============
+var PAIRS = [
+  {id:'do_dos', lo:{name:'ド', semi:0},    hi:{name:'♯ド', semi:1}},
+  {id:'dos_re', lo:{name:'♯ド', semi:1},   hi:{name:'レ', semi:2}},
+  {id:'re_me',  lo:{name:'レ', semi:2},    hi:{name:'♭ミ', semi:3}},
+  {id:'me_mi',  lo:{name:'♭ミ', semi:3},   hi:{name:'ミ', semi:4}},
+  {id:'mi_fa',  lo:{name:'ミ', semi:4},    hi:{name:'ファ', semi:5}},
+  {id:'fa_fis', lo:{name:'ファ', semi:5},  hi:{name:'♯ファ', semi:6}},
+  {id:'fis_so', lo:{name:'♯ファ', semi:6}, hi:{name:'ソ', semi:7}},
+  {id:'so_sos', lo:{name:'ソ', semi:7},    hi:{name:'♯ソ', semi:8}},
+  {id:'sos_ra', lo:{name:'♯ソ', semi:8},   hi:{name:'ラ', semi:9}},
+  {id:'ra_ras', lo:{name:'ラ', semi:9},    hi:{name:'♯ラ', semi:10}},
+  {id:'ras_si', lo:{name:'♯ラ', semi:10},  hi:{name:'シ', semi:11}},
+  {id:'si_do',  lo:{name:'シ', semi:11},   hi:{name:'ド', semi:12}}
+];
+var DEFAULT_PAIRS = ['me_mi','fa_fis','so_sos','ra_ras','ras_si'];
+var STAGES = [
+  {id:'d1', name:'⓪-1 ドレミファソ（度数当て）', desc:'主音が鳴り続ける中で、次に鳴る音が、ドレミファソのどれかを当てる（♯・♭なし）'},
+  {id:'d2', name:'⓪-2 ドレミファソラシ（度数当て）', desc:'⓪-1の範囲を、ラとシまで広げる（長調の7音）'},
+  {id:'s1', name:'① 半音と全音', desc:'2つの音の幅が、半音か全音かを当てる'},
+  {id:'s2', name:'② 長調と短調', desc:'ド ミ ソ か ド ♭ミ ソ か（明るい・暗い）'},
+  {id:'s3', name:'③ 半音ペアの2択', desc:'基準音のあとに鳴る1音を、半音隣の2択で当てる'},
+  {id:'s4', name:'④ 旋律の中の半音', desc:'間に別の音をはさんで、③と同じ2択を当てる'}
+];
+var PASS_RATE = 0.8, PASS_MIN = 10, HIST_LEN = 20;
+var STAT_KEY = 'semitone_trainer_stats_v2';
+var SET_KEY  = 'semitone_trainer_settings_v2';
+var NOTE_KEY = 'semitone_trainer_notes_v2';
+
+function pairLabel(p){ return p.lo.name + ' / ' + p.hi.name; }
+function pairById(id){ for(var i=0;i<PAIRS.length;i++){ if(PAIRS[i].id===id) return PAIRS[i]; } return null; }
+function stageIndex(id){ for(var i=0;i<STAGES.length;i++){ if(STAGES[i].id===id) return i; } return -1; }
+
+// ============ 保存 ============
+function loadJSON(key, fb){ try{ var s = localStorage.getItem(key); return s ? JSON.parse(s) : fb; }catch(e){ return fb; } }
+var LOG_KEY = 'semitone_trainer_log_v2';
+var META_KEY = 'semitone_trainer_meta_v1';
+var CLOUD_DOCS = {};
+CLOUD_DOCS['semitone_trainer_stats_v2'] = 'stats';
+CLOUD_DOCS['semitone_trainer_settings_v2'] = 'settings';
+CLOUD_DOCS['semitone_trainer_notes_v2'] = 'notes';
+CLOUD_DOCS[LOG_KEY] = 'log';
+var meta = {};
+try{ var _m = localStorage.getItem(META_KEY); meta = _m ? JSON.parse(_m) : {}; }catch(e){ meta = {}; }
+var CLOUD = {db:null, id:null, ready:false, status:'この端末のブラウザにだけ保存しています（ブラウザのデータを消すと消えます）。'};
+var cloudTimers = {}, cloudBusy = {};
+function saveJSON(key, v){
+  try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){}
+  var nm = CLOUD_DOCS[key];
+  if(nm){
+    meta[nm] = Date.now();
+    try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){}
+    cloudQueue(nm);
+  }
+}
+
+var stats = loadJSON(STAT_KEY, null);
+if(!stats || !stats.byKey || !stats.hist){ stats = {byKey:{}, hist:{}}; }
+if(!stats.words) stats.words = {};
+if(!stats.focus) stats.focus = {};
+if(!stats.lessons) stats.lessons = {};
+var settings = loadJSON(SET_KEY, null);
+if(!settings){ settings = {pairs:DEFAULT_PAIRS, octave:'3', count:'10', tonicMode:'anchors', tonic:'0', anchorE:false, unlockAll:false}; }
+if(!settings.tonicMode){ settings.tonicMode = settings.randKey ? 'any' : 'fixed'; }
+if(settings.tonic === undefined) settings.tonic = '0';
+if(settings.anchorE === undefined) settings.anchorE = false;
+var notes = loadJSON(NOTE_KEY, []);
+if(!Array.isArray(notes)) notes = [];
+var qlog = loadJSON(LOG_KEY, []);
+if(!Array.isArray(qlog)) qlog = [];
+function logEntry(k, c, a, ok){
+  qlog.push({t:Date.now(), k:k, c:c, a:a, ok:ok ? 1 : 0});
+  while(qlog.length > 600) qlog.shift();
+  saveJSON(LOG_KEY, qlog);
+}
+
+function $(id){ return document.getElementById(id); }
+var SECTIONS = ['home','export','lesson','tutorial','free','quiz','result','notes','stats'];
+function show(name){
+  SECTIONS.forEach(function(s){ $(s).classList.toggle('hidden', s !== name); });
+  window.scrollTo(0, 0);
+}
+
+// ============ 音 ============
+var actx = null, master = null;
+function ac(){
+  if(!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); }
+  if(actx.state === 'suspended'){ actx.resume(); }
+  return actx;
+}
+function newMaster(){
+  var c = ac();
+  if(master){ try{ master.gain.setTargetAtTime(0, c.currentTime, 0.02); }catch(e){} }
+  master = c.createGain();
+  master.gain.value = 1;
+  master.connect(c.destination);
+  return master;
+}
+function freq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function tone(out, m, t0, dur, vol){
+  var c = ac();
+  var now = c.currentTime + 0.06 + t0;
+  var o1 = c.createOscillator(), o2 = c.createOscillator();
+  var g = c.createGain(), g2 = c.createGain(), f = c.createBiquadFilter();
+  o1.type = 'triangle'; o2.type = 'sine';
+  o1.frequency.value = freq(m); o2.frequency.value = freq(m) * 2;
+  g2.gain.value = 0.25;
+  f.type = 'lowpass'; f.frequency.value = 2600;
+  o1.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(out);
+  var v = vol || 0.22;
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(v, now + 0.03);
+  g.gain.exponentialRampToValueAtTime(v * 0.6, now + Math.max(0.06, dur * 0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  o1.start(now); o2.start(now);
+  o1.stop(now + dur + 0.05); o2.stop(now + dur + 0.05);
+}
+// list: [{m, t, d, v}]
+function playSeq(list){
+  var out = newMaster();
+  list.forEach(function(n){ tone(out, n.m, n.t, n.d, n.v); });
+}
+function playTonicOnly(base){ playSeq([{m:base, t:0, d:1.6}]); }
+function seqPair(base, semi, fillers){
+  if(fillers && fillers.length){
+    var l = [{m:base, t:0, d:0.9}];
+    var t = 1.0;
+    fillers.forEach(function(f){ l.push({m:base + f, t:t, d:0.6}); t += 0.7; });
+    l.push({m:base + semi, t:t + 0.1, d:1.4});
+    return l;
+  }
+  return [{m:base, t:0, d:1.1}, {m:base + semi, t:1.4, d:1.5}];
+}
+function seqTriad(base, third){
+  return [
+    {m:base, t:0, d:0.7}, {m:base + third, t:0.7, d:0.7}, {m:base + 7, t:1.4, d:0.7},
+    {m:base, t:2.3, d:1.6, v:0.14}, {m:base + third, t:2.3, d:1.6, v:0.14}, {m:base + 7, t:2.3, d:1.6, v:0.14}
+  ];
+}
+function seqInterval(a, b){ return [{m:a, t:0, d:0.9}, {m:b, t:1.1, d:1.3}]; }
+function seqLen(sq){ var m = 0; sq.forEach(function(n){ m = Math.max(m, n.t + n.d); }); return m; }
+function shiftSeq(sq, dt){ return sq.map(function(n){ return {m:n.m, t:n.t + dt, d:n.d, v:n.v}; }); }
+function playBoth(q){
+  var ka = 0, kb = 1;
+  if(q.type !== 'near' && q.names.length > 2){ ka = q.correct; kb = (q.ansIdx != null ? q.ansIdx : q.correct); }
+  var s0 = seqForQuestion(q, ka), s1 = seqForQuestion(q, kb);
+  playSeq(s0.concat(shiftSeq(s1, seqLen(s0) + 0.6)));
+}
+function playMelody(base, semis, step){
+  var out = newMaster();
+  tone(out, base, 0, 1.0);
+  var t = 1.4;
+  semis.forEach(function(sm, i){
+    var last = (i === semis.length - 1);
+    tone(out, base + sm, t, step * (last ? 1.7 : 0.95));
+    t += step;
+  });
+}
+function pcsToSemis(pcs, start){
+  var prev = start, out = [];
+  pcs.forEach(function(pc){
+    var c = pc + 12 * Math.round((prev - pc) / 12);
+    out.push(c); prev = c;
+  });
+  return out;
+}
+
+// ============ 成績の集計 ============
+function histOf(stageId){ return stats.hist[stageId] || []; }
+function histAcc(stageId){
+  var h = histOf(stageId);
+  if(!h.length) return null;
+  var ok = 0; h.forEach(function(x){ if(x) ok++; });
+  return ok / h.length;
+}
+function stagePassed(stageId){
+  var h = histOf(stageId), a = histAcc(stageId);
+  return h.length >= PASS_MIN && a !== null && a >= PASS_RATE;
+}
+function stageUnlocked(i){
+  if(i === 0 || settings.unlockAll) return true;
+  if(histOf(STAGES[i].id).length > 0) return true;
+  return stagePassed(STAGES[i-1].id);
+}
+function currentStageIdx(){
+  for(var i=0;i<STAGES.length;i++){
+    if(stageUnlocked(i) && !stagePassed(STAGES[i].id)) return i;
+  }
+  return STAGES.length - 1;
+}
+function pairAcc(id){
+  var s = stats.byKey[id];
+  if(!s || !s.n) return null;
+  return s.ok / s.n;
+}
+
+// ============ 設定UI ============
+function pct(a, b){ return b ? Math.round(a / b * 100) + '%' : '-'; }
+
+function buildPairList(){
+  var box = $('pairList');
+  box.innerHTML = '';
+  PAIRS.forEach(function(p){
+    var lab = document.createElement('label');
+    lab.className = 'opt';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = p.id;
+    cb.checked = settings.pairs.indexOf(p.id) >= 0;
+    cb.addEventListener('change', readSettings);
+    var sp = document.createElement('span');
+    sp.textContent = pairLabel(p);
+    lab.appendChild(cb); lab.appendChild(sp);
+    box.appendChild(lab);
+  });
+  var sel = $('freePair');
+  sel.innerHTML = '';
+  var o0 = document.createElement('option');
+  o0.value = 's1'; o0.textContent = '半音と全音';
+  sel.appendChild(o0);
+  PAIRS.forEach(function(p){
+    var o = document.createElement('option');
+    o.value = p.id; o.textContent = pairLabel(p);
+    sel.appendChild(o);
+  });
+  var o2 = document.createElement('option');
+  o2.value = 'triad'; o2.textContent = '長調 / 短調（和音）';
+  sel.appendChild(o2);
+}
+function readSettings(){
+  var ids = [];
+  var cbs = document.querySelectorAll('#pairList input[type=checkbox]');
+  for(var i=0;i<cbs.length;i++){ if(cbs[i].checked) ids.push(cbs[i].value); }
+  settings = {
+    pairs: ids,
+    octave: $('octave').value,
+    count: $('count').value,
+    tonicMode: $('tonicMode').value,
+    tonic: $('tonic').value,
+    anchorE: $('anchorE').checked,
+    unlockAll: $('unlockAll').checked,
+    showGuide: settings.showGuide
+  };
+  saveJSON(SET_KEY, settings);
+  renderHome();
+}
+function applySettings(){
+  $('octave').value = settings.octave;
+  $('count').value = settings.count;
+  $('tonicMode').value = settings.tonicMode;
+  $('tonic').value = settings.tonic;
+  $('anchorE').checked = !!settings.anchorE;
+  $('unlockAll').checked = !!settings.unlockAll;
+}
+
+function renderHome(){
+  renderLessonList();
+  var box = $('stageList');
+  box.innerHTML = '';
+  STAGES.forEach(function(st, i){
+    var unlocked = stageUnlocked(i);
+    var h = histOf(st.id), a = histAcc(st.id);
+    var d = document.createElement('div');
+    d.className = 'stage';
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var t = document.createElement('div');
+    t.textContent = st.name;
+    var chip = document.createElement('span');
+    if(!unlocked){ chip.className = 'chip lock'; chip.textContent = '未解放'; }
+    else if(stagePassed(st.id)){ chip.className = 'chip pass'; chip.textContent = '合格 ' + Math.round(a * 100) + '%'; }
+    else if(h.length){ chip.className = 'chip'; chip.textContent = '練習中 ' + Math.round(a * 100) + '%（直近' + h.length + '問）'; }
+    else { chip.className = 'chip'; chip.textContent = '未着手'; }
+    t.appendChild(chip);
+    var s = document.createElement('div');
+    s.className = 'hint'; s.textContent = st.desc;
+    meta.appendChild(t); meta.appendChild(s);
+    var b = document.createElement('button');
+    b.textContent = '練習する';
+    b.disabled = !unlocked;
+    b.addEventListener('click', function(){ plan = null; startRound({stage:st.id, count:parseInt(settings.count,10), label:st.name}); });
+    d.appendChild(meta); d.appendChild(b);
+    box.appendChild(d);
+  });
+  var ex = $('extraList');
+  ex.innerHTML = '';
+  [{id:'open', name:'開放弦テスト', desc:'鳴った音が、レ・ラ・ソ（・ミ）のどれかを当てる'},
+   {id:'near', name:'最寄りの開放弦から何半音？', desc:'鳴った音を、一番近い開放弦と、そこからの半音の数で答える'},
+   {id:'chainS', name:'連鎖練習①：半音だけ', desc:'前の音から必ず半音（±1）ずつ動く。5音進んで主音に戻って確認'},
+   {id:'chainW', name:'連鎖練習②：全音だけ', desc:'前の音から必ず全音（±2）ずつ動く。5音進んで主音に戻って確認'},
+   {id:'chain', name:'連鎖練習③：ふつうの旋律', desc:'半音・全音・3度〜5度の動きが混ざる。前の音を基準に5音進んで確認'}].forEach(function(e){
+    var d = document.createElement('div');
+    d.className = 'stage';
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var t = document.createElement('div');
+    t.textContent = e.name;
+    var h = histOf(e.id), a = histAcc(e.id);
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = h.length ? '直近' + h.length + '問 ' + Math.round(a * 100) + '%' : '未着手';
+    t.appendChild(chip);
+    var s2 = document.createElement('div');
+    s2.className = 'hint'; s2.textContent = e.desc;
+    meta.appendChild(t); meta.appendChild(s2);
+    var b = document.createElement('button');
+    b.textContent = '練習する';
+    b.addEventListener('click', function(){ plan = null; startRound({stage:e.id, count:parseInt(settings.count, 10), label:e.name}); });
+    d.appendChild(meta); d.appendChild(b);
+    ex.appendChild(d);
+  });
+  var cur = STAGES[currentStageIdx()];
+  $('planInfo').textContent = '今日のメインは「' + cur.name + '」です。';
+  var fc = $('focusCard'), fl = $('focusList');
+  fl.innerHTML = '';
+  var fkeys = Object.keys(stats.focus).filter(function(k){ return pairById(k); });
+  fc.classList.toggle('hidden', fkeys.length === 0);
+  fkeys.forEach(function(k){
+    var sp = document.createElement('span');
+    sp.className = 'chip';
+    sp.style.marginLeft = '0'; sp.style.marginRight = '6px';
+    sp.textContent = pairLabel(pairById(k)) + '　';
+    var x = document.createElement('span');
+    x.textContent = '×'; x.style.cursor = 'pointer'; x.title = '外す';
+    x.addEventListener('click', function(){ delete stats.focus[k]; saveJSON(STAT_KEY, stats); renderHome(); });
+    sp.appendChild(x);
+    fl.appendChild(sp);
+  });
+}
+
+// ============ 出題 ============
+function randInt(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+function pick(arr){ return arr[randInt(0, arr.length - 1)]; }
+var DEG_INFO = [
+  {n:'ド', semi:0,  t:'いちばん安定して、帰ってきた感じ。'},
+  {n:'レ', semi:2,  t:'ドに降りたがる、軽い動き。'},
+  {n:'ミ', semi:4,  t:'明るくて安定。ただしドほど終わった感じはしない。'},
+  {n:'ファ', semi:5, t:'落ち着かず、ミに降りたがる。'},
+  {n:'ソ', semi:7,  t:'開けた安定感。ドと並ぶと安心する。'},
+  {n:'ラ', semi:9,  t:'やや切なく、ソかドに動きたがる。'},
+  {n:'シ', semi:11, t:'強くドに上がりたがる。'}
+];
+function tutBase(){ return openMidi(12 * (parseInt(settings.octave, 10) + 1), 2); }
+function tutNote(semi){ var b = tutBase(); ac(); playSeq([{m:b, t:0, d:3.4}, {m:b + semi, t:1.2, d:1.8}]); }
+function buildTutorial(){
+  var box = $('tuDegs'); box.innerHTML = '';
+  DEG_INFO.forEach(function(d){
+    var row = document.createElement('div');
+    row.className = 'stage';
+    var meta = document.createElement('div'); meta.className = 'meta';
+    var t = document.createElement('div'); t.innerHTML = '<b>' + d.n + '</b>';
+    var h = document.createElement('div'); h.className = 'hint'; h.textContent = d.t;
+    meta.appendChild(t); meta.appendChild(h);
+    var b = document.createElement('button'); b.textContent = '「' + d.n + '」を聴く';
+    b.addEventListener('click', function(){ tutNote(d.semi); });
+    row.appendChild(meta); row.appendChild(b); box.appendChild(row);
+  });
+  var pr = $('tuPairs'); pr.innerHTML = '';
+  [['ミ', 4, 'ファ', 5], ['ソ', 7, 'ラ', 9], ['レ', 2, 'ミ', 4], ['ファ', 5, 'ソ', 7], ['ラ', 9, 'シ', 11]].forEach(function(c){
+    var b = document.createElement('button');
+    b.textContent = c[0] + ' ⇄ ' + c[2];
+    b.addEventListener('click', function(){
+      var bs = tutBase(); ac();
+      playSeq([{m:bs, t:0, d:6.4}, {m:bs + c[1], t:1.2, d:1.2}, {m:bs + c[3], t:2.8, d:1.2}, {m:bs + c[1], t:4.4, d:1.2}]);
+    });
+    pr.appendChild(b);
+  });
+}
+function renderGuide(q){
+  var g = $('degGuide');
+  var on = q && q.type === 'deg';
+  g.classList.toggle('hidden', !on);
+  if(!on) return;
+  var show = settings.showGuide !== false;
+  $('guideToggle').checked = show;
+  var body = $('guideBody');
+  body.classList.toggle('hidden', !show);
+  body.innerHTML = '';
+  DEG_INFO.filter(function(d){ return q.names.indexOf(d.n) >= 0; }).forEach(function(d){
+    var l = document.createElement('div');
+    l.textContent = d.n + '：' + d.t;
+    body.appendChild(l);
+  });
+}
+var IV_INFO = {
+  1:'半音1個：隣どうしで、狭くてぶつかる感じ。',
+  2:'半音2個（全音1個）：近いが、半音よりゆとりがある。',
+  3:'半音3個：暗め・少し悲しい響き。',
+  4:'半音4個：明るい響き。',
+  5:'半音5個：開けていて、落ち着いた安定感。',
+  6:'半音6個：不安定で、どこにも落ち着かない感じ。',
+  7:'半音7個：力強くて安定した広がり。',
+  8:'半音8個：切なく、広い。',
+  9:'半音9個：明るく、広い。',
+  10:'半音10個：少し不安定に開いた感じ。',
+  11:'半音11個：ほぼ1オクターブ。基準音に戻りたがる強い緊張。'
+};
+var IV_SONG = {
+  up:{
+    1:'ジョーズのテーマの最初の2音',
+    2:'カエルの歌の最初の2音（ド→レ）／きらきら星の4つ目→5つ目（ソ→ラ）',
+    3:'ドレミの歌「レモンのレ」の4音目→5音目（レ→ファ）／「ミ」の4音目→5音目（ミ→ソ）／ブラームスの子守歌（ミ ミ ソ）の2音目→3音目／ジングルベルの「ミミミ ミミミ」のあとの ミ→ソ',
+    4:'ドレミの歌「ドーナツのド」の4音目→5音目（ド→ミ）／「ファイトのファ」の4音目→5音目（ファ→ラ）／聖者の行進の最初の2音（ド→ミ）',
+    5:'蛍の光の最初の2音（ソ→ド）／アメイジング・グレイスの最初の2音／ワーグナー「婚礼の合唱」の最初の2音',
+    6:'曲の目印なし：ドとソの中間にある、ファの半音上（ファ♯）の不安定な響きとして覚えます（めったに出ない距離です）。ザ・シンプソンズのテーマの最初の2音が目印になる人もいます。',
+    7:'きらきら星の最初の2音（ド→ソ）',
+    9:'曲の目印なし：長音階の「ド→ラ」（6番目の音）として覚えます。My Bonnie（ボニーは海の彼方）の最初の2音が目印になる人もいます。'
+  },
+  down:{
+    1:'威風堂々の最初（自分で決めた目印）',
+    2:'かっこうの「ラソラソ」（ラ→ソ）（自分で決めた目印）',
+    3:'ドレミの歌「レモンのレ」の3音目→4音目（ファ→レ）／「ミ」の3音目→4音目（ソ→ミ）／ぞうさんの最初の2音（ソ→ミ）／かっこう（ソ→ミ）',
+    4:'ドレミの歌「ドーナツのド」の3音目→4音目（ミ→ド）／「ファイトのファ」の3音目→4音目（ラ→ファ）／ベートーヴェン「運命」の動機の3音目→4音目（ソ ソ ソ ミ♭）',
+    5:'モーツァルト「アイネ・クライネ・ナハトムジーク」の最初の2音／Adeste Fideles（O Come, All Ye Faithful）の2音目→3音目（ソ ソ レ）',
+    7:'フリントストーンのテーマ／スーパーマンのテーマの冒頭（国内の曲で確実な例は見つけられていません）。上の7（きらきら星 ド→ソ）を、逆に ソ→ド と歌って覚える方法もあります。'
+  }
+};
+var LESSON_SETS = [
+  {id:'W', name:'全音のみ（偶数の離れ方）', desc:'全音（半音2個）だけを積み重ねてできる離れ方です。実際の旋律でよく出るのは2個と4個分なので、レッスン1はこの2つだけです。6個分は発展です。', lessons:[[2,4],[2,4,6]]},
+  {id:'H', name:'半音のみ（奇数の離れ方）', desc:'半音が1個はさまる離れ方です。旋律によく出る1・3・5・7個分だけを扱います。', lessons:[[1,3,5],[3,5,7],[1,5,7],[1,3,7]]},
+  {id:'M', name:'混在（全音と半音が混ざる）', desc:'偶数と奇数の離れ方が混ざります。旋律によく出る1〜5・7個分の中から、組み合わせを変えて出題します。', lessons:[[1,2,3],[2,3,4],[3,4,5],[4,5,7],[1,2,4],[2,5,7]]}
+];
+var lesson = null;
+function lessonId(si, li){ return LESSON_SETS[si].id + (li + 1); }
+function lessonBase(){
+  var c0 = 12 * (parseInt(settings.octave, 10) + 1);
+  if($('lsBaseMode').value === 'vary') return openMidi(c0, pick([2, 7, 9]));
+  return openMidi(c0, 2);
+}
+function lessonSeq(base, d, dir){
+  dir = dir || 1;
+  var b = (dir < 0) ? base + 12 : base;
+  return [{m:b, t:0, d:1.1}, {m:b + dir * d, t:1.3, d:1.6}];
+}
+function lessonDirs(){
+  var m = $('lsDirMode').value;
+  return m === 'up' ? [1] : (m === 'down' ? [-1] : [1, -1]);
+}
+function dirText(dir){ return dir > 0 ? '上へ' : '下へ'; }
+function renderLessonList(){
+  var box = $('lessonList'); if(!box) return;
+  box.innerHTML = '';
+  LESSON_SETS.forEach(function(set, si){
+    var h = document.createElement('div');
+    h.style.cssText = 'margin:10px 0 4px;font-weight:700';
+    h.textContent = set.name;
+    box.appendChild(h);
+    set.lessons.forEach(function(ds, li){
+      var id = lessonId(si, li), rec = stats.lessons[id];
+      var d = document.createElement('div'); d.className = 'stage';
+      var meta = document.createElement('div'); meta.className = 'meta';
+      var t = document.createElement('div');
+      t.textContent = set.id === 'W' ? '全音' + (li + 1) : (set.id === 'H' ? '半音' + (li + 1) : '混在' + (li + 1));
+      t.textContent += '：半音 ' + ds.join('・') + ' 個分';
+      var chip = document.createElement('span'); chip.className = 'chip';
+      chip.textContent = rec ? '最高 ' + rec.best + '/10' : '未着手';
+      t.appendChild(chip);
+      meta.appendChild(t);
+      var b = document.createElement('button'); b.textContent = '学ぶ';
+      b.addEventListener('click', function(){ openLesson(si, li); });
+      d.appendChild(meta); d.appendChild(b); box.appendChild(d);
+    });
+  });
+}
+function openLesson(si, li){
+  var set = LESSON_SETS[si];
+  lesson = {si:si, li:li, id:lessonId(si, li), ds:set.lessons[li], qs:[], i:0, score:0, miss:{}, answered:false};
+  $('lsTitle').textContent = set.name + '：レッスン' + (li + 1);
+  $('lsDesc').textContent = set.desc;
+  $('lsBaseMode').value = (li >= 2) ? 'vary' : 'fixed';
+  $('lsPhaseA').classList.remove('hidden'); $('lsPhaseB').classList.add('hidden'); $('lsPhaseC').classList.add('hidden');
+  var ex = $('lsExamples'); ex.innerHTML = '';
+  lesson.ds.forEach(function(d){
+    var row = document.createElement('div'); row.className = 'stage';
+    var meta = document.createElement('div'); meta.className = 'meta';
+    var t = document.createElement('div'); t.innerHTML = '<b>半音' + d + '個分</b>';
+    var hh = document.createElement('div'); hh.className = 'hint'; hh.textContent = IV_INFO[d];
+    meta.appendChild(t); meta.appendChild(hh);
+    [[1, 'up'], [-1, 'down']].forEach(function(x){
+      if(IV_SONG[x[1]][d]){
+        var sg = document.createElement('div'); sg.className = 'hint';
+        sg.textContent = '目印の曲（' + dirText(x[0]) + '）：' + IV_SONG[x[1]][d];
+        meta.appendChild(sg);
+      }
+    });
+    var bw = document.createElement('div'); bw.style.cssText = 'display:flex;flex-direction:column;gap:6px';
+    [[1, '上へ聴く'], [-1, '下へ聴く']].forEach(function(x){
+      var b = document.createElement('button'); b.textContent = x[1];
+      b.addEventListener('click', function(){ ac(); playSeq(lessonSeq(lessonBase(), d, x[0])); });
+      bw.appendChild(b);
+    });
+    row.appendChild(meta); row.appendChild(bw); ex.appendChild(row);
+  });
+  show('lesson');
+}
+function lessonMakeQs(){
+  var ds = lesson.ds, arr = ds.slice();
+  while(arr.length < 10) arr.push(pick(ds));
+  for(var i=arr.length-1;i>0;i--){ var j = randInt(0, i), t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  var dirs = lessonDirs();
+  return arr.map(function(d){ return {d:d, base:lessonBase(), dir:pick(dirs)}; });
+}
+function lessonShowQ(){
+  var q = lesson.qs[lesson.i];
+  lesson.answered = false;
+  $('lsProg').textContent = (lesson.i + 1) + ' / ' + lesson.qs.length + '問　（正解 ' + lesson.score + '）';
+  $('lsBar').style.width = (lesson.i / lesson.qs.length * 100) + '%';
+  var ref = $('lsRef'); ref.innerHTML = '';
+  lesson.ds.forEach(function(d){
+    [[1, '↑'], [-1, '↓']].forEach(function(x){
+      var b = document.createElement('button'); b.textContent = '半音' + d + x[1];
+      b.addEventListener('click', function(){ ac(); playSeq(lessonSeq(lessonBase(), d, x[0])); });
+      ref.appendChild(b);
+    });
+  });
+  var ch = $('lsChoices'); ch.innerHTML = '';
+  lesson.ds.forEach(function(d){
+    var b = document.createElement('button'); b.className = 'big'; b.textContent = '半音' + d + '個分';
+    b.addEventListener('click', function(){ lessonAnswer(d); });
+    ch.appendChild(b);
+  });
+  $('lsFeedback').classList.add('hidden');
+  $('lsNext').classList.add('hidden');
+  $('lsDir').textContent = '今回は「' + dirText(q.dir) + '」動きます。';
+  ac(); playSeq(lessonSeq(q.base, q.d, q.dir));
+}
+function lessonAnswer(d){
+  if(lesson.answered) return;
+  lesson.answered = true;
+  var q = lesson.qs[lesson.i], ok = (d === q.d);
+  logEntry('lesson:' + lesson.id, dirText(q.dir) + '半音' + q.d, '半音' + d, ok);
+  if(ok) lesson.score++; else lesson.miss[q.d + '→' + d] = (lesson.miss[q.d + '→' + d] || 0) + 1;
+  var fb = $('lsFeedback');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
+  fb.textContent = (ok ? '正解：' : '不正解：') + dirText(q.dir) + '半音' + q.d + '個分。' + IV_INFO[q.d] + (ok ? '' : '（あなたの答え：半音' + d + '個分）');
+  var btns = $('lsChoices').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++) btns[i].disabled = true;
+  ac();
+  var list = lessonSeq(q.base, q.d, q.dir);
+  if(!ok){ lessonSeq(q.base, d, q.dir).forEach(function(n){ list.push({m:n.m, t:n.t + 3.4, d:n.d}); }); }
+  playSeq(list);
+  $('lsNext').textContent = (lesson.i + 1 >= lesson.qs.length) ? '結果を見る' : '次へ';
+  $('lsNext').classList.remove('hidden');
+}
+function lessonFinish(){
+  $('lsPhaseB').classList.add('hidden'); $('lsPhaseC').classList.remove('hidden');
+  $('lsScore').textContent = '結果：' + lesson.score + ' / ' + lesson.qs.length;
+  var rec = stats.lessons[lesson.id] || {best:0, n:0};
+  rec.best = Math.max(rec.best, lesson.score); rec.n++;
+  stats.lessons[lesson.id] = rec; saveJSON(STAT_KEY, stats);
+  var keys = Object.keys(lesson.miss), box = $('lsMiss'); box.innerHTML = '';
+  if(!keys.length){ box.textContent = '全問正解です。'; }
+  else{
+    var h = document.createElement('div'); h.textContent = '間違えた組み合わせ（正解 → あなたの答え）'; box.appendChild(h);
+    keys.forEach(function(k){
+      var a = k.split('→'), l = document.createElement('div');
+      l.textContent = '半音' + a[0] + '個分 → 半音' + a[1] + '個分と答えた：' + lesson.miss[k] + '回';
+      box.appendChild(l);
+    });
+  }
+  renderLessonList();
+}
+var ANCHOR_NAMES = {2:'レ', 4:'ミ', 7:'ソ', 9:'ラ'};
+var CHAIN_NAMES = ['−7','−6','−5','−4','−3','−2','−1','0','＋1','＋2','＋3','＋4','＋5','＋6','＋7'];
+function mkChainStep(base, refSemi, tgtSemi, step, isReturn, id){
+  return {type:'chain', stage:id, key:id, base:base + refSemi, refMidi:base + refSemi,
+          midi:base + tgtSemi, semis:tgtSemi - refSemi, correct:(tgtSemi - refSemi) + 7,
+          names:CHAIN_NAMES, step:step, isReturn:isReturn};
+}
+function makeChainQuestions(n, id){
+  var out = [];
+  var chains = Math.max(1, Math.ceil(n / 6));
+  for(var c=0;c<chains;c++){
+    var base = makeBase();
+    var minor = Math.random() < 0.5;
+    var scale = minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+    var cur = 0;
+    for(var st=1; st<=5; st++){
+      var cand = [];
+      if(id === 'chainS' || id === 'chainW'){
+        var w = (id === 'chainS') ? 1 : 2;
+        [-w, w].forEach(function(dd){ if(cur + dd >= -5 && cur + dd <= 7) cand.push(cur + dd); });
+        var nx0 = pick(cand);
+        out.push(mkChainStep(base, cur, nx0, st, false, id));
+        cur = nx0;
+        continue;
+      }
+      for(var d=-5; d<=5; d++){
+        var nx = cur + d;
+        if(nx < -5 || nx > 7) continue;
+        var pc = ((nx % 12) + 12) % 12;
+        if(scale.indexOf(pc) >= 0 && !(d === 0 && Math.random() < 0.7)) cand.push(nx);
+      }
+      if(Math.random() < 0.25){
+        var nx2 = cur + (Math.random() < 0.5 ? 1 : -1);
+        var pc2 = ((nx2 % 12) + 12) % 12;
+        if(scale.indexOf(pc2) < 0 && nx2 >= -5 && nx2 <= 7) cand = [nx2];
+      }
+      var nxt = cand.length ? pick(cand) : cur + (cur > 0 ? -2 : 2);
+      out.push(mkChainStep(base, cur, nxt, st, false, id));
+      cur = nxt;
+    }
+    out.push(mkChainStep(base, 0, cur, 6, true, id));
+  }
+  return out;
+}
+// コントラバスの実際の開放弦：ミ=E1・ラ=A1 は、レ=D2・ソ=G2 より低い
+function openMidi(c0, pc){ return c0 + pc - ((pc === 4 || pc === 9) ? 12 : 0); }
+function anchorPcs(){ return settings.anchorE ? [2, 4, 7, 9] : [2, 7, 9]; }
+function fixedBase(){ return openMidi(12 * (parseInt(settings.octave, 10) + 1), parseInt(settings.tonic, 10) || 0); }
+function makeBase(){
+  var c0 = 12 * (parseInt(settings.octave, 10) + 1);
+  var mode = settings.tonicMode || 'fixed';
+  if(mode === 'any') return c0 + randInt(-5, 6);
+  if(mode === 'anchors') return openMidi(c0, pick(anchorPcs()));
+  return openMidi(c0, parseInt(settings.tonic, 10) || 0);
+}
+function signedText(d){ return d === 0 ? '（ずれなし）' : (d > 0 ? '＋' + d : '−' + (-d)); }
+function nearInfo(target, anchors){
+  var best = 99, list = [];
+  anchors.forEach(function(a){
+    var d = sdiff(target, a), ad = Math.abs(d);
+    if(ad < best){ best = ad; list = [{a:a, d:d}]; } else if(ad === best){ list.push({a:a, d:d}); }
+  });
+  return {min:best, text:list.map(function(x){ return ANCHOR_NAMES[x.a] + ' ' + signedText(x.d); }).join(' または ')};
+}
+function weightedPair(ids, weak){
+  var weights = ids.map(function(id){
+    var a = pairAcc(id);
+    var w = (a === null) ? 3 : 1 + 4 * (1 - a);
+    w += 2 * Math.min(stats.focus[id] || 0, 3);
+    return weak ? w * w : w;
+  });
+  var total = 0; weights.forEach(function(w){ total += w; });
+  var r = Math.random() * total;
+  for(var i=0;i<ids.length;i++){ r -= weights[i]; if(r <= 0) return pairById(ids[i]); }
+  return pairById(ids[ids.length - 1]);
+}
+function makePairQ(stage, weak, only){
+  var ids = (only && only.length) ? only : (settings.pairs.length ? settings.pairs : DEFAULT_PAIRS);
+  var p = weightedPair(ids, weak);
+  var t = Math.random() < 0.5 ? 0 : 1;
+  var q = {type:'pair', stage:stage, base:makeBase(), pair:p, key:p.id, correct:t,
+           names:[p.lo.name, p.hi.name], fillers:null};
+  if(stage === 's4'){
+    var cand = [0, 2, 5, 7].filter(function(f){
+      return Math.abs(f - p.lo.semi) > 1 && Math.abs(f - p.hi.semi) > 1;
+    });
+    var f1 = pick(cand), f2 = pick(cand);
+    var guard = 0;
+    while(f2 === f1 && guard++ < 10){ f2 = pick(cand); }
+    q.fillers = [f1, f2];
+  }
+  return q;
+}
+function makeQuestion(cfg){
+  var st = cfg.stage;
+  if(st === 'd1' || st === 'd2'){
+    var degs = (st === 'd1') ? [0, 2, 4, 5, 7] : [0, 2, 4, 5, 7, 9, 11];
+    var dn = ['ド', 'レ', 'ミ', 'ファ', 'ソ', 'ラ', 'シ'].slice(0, degs.length);
+    return {type:'deg', stage:st, key:st, base:makeBase(), degs:degs, correct:randInt(0, degs.length - 1), names:dn};
+  }
+  if(st === 'open'){
+    var order = [2, 9, 7, 4].filter(function(pc){ return anchorPcs().indexOf(pc) >= 0; });
+    var c0 = 12 * (parseInt(settings.octave, 10) + 1);
+    var ci = randInt(0, order.length - 1);
+    return {type:'open', stage:'open', key:'open', correct:ci,
+            midis:order.map(function(pc){ return openMidi(c0, pc); }),
+            names:order.map(function(pc){ return ANCHOR_NAMES[pc]; })};
+  }
+  if(st === 'near'){
+    var anc = anchorPcs();
+    var cc = 12 * (parseInt(settings.octave, 10) + 1);
+    var tpc = randInt(0, 11);
+    var tmid = cc - 3 + ((tpc + 3) % 12);
+    var ni = nearInfo(tpc, anc);
+    return {type:'near', stage:'near', key:'near', anchors:anc, c0:cc, targetPc:tpc, midi:tmid,
+            nearMin:ni.min, correct:0, names:[ni.text], hint:false};
+  }
+  if(st === 's1'){
+    var a = pick([0, 2, 4, 5, 7, 9, 11]);
+    var iv = Math.random() < 0.5 ? 1 : 2;
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    return {type:'s1', stage:'s1', base:makeBase(), a:a, dir:dir, iv:iv, key:'s1',
+            correct: iv === 1 ? 0 : 1, names:['半音', '全音']};
+  }
+  if(st === 's2'){
+    var major = Math.random() < 0.5;
+    return {type:'triad', stage:'s2', base:makeBase(), major:major, key:'s2',
+            correct: major ? 0 : 1, names:['長調（明るい）', '短調（暗い）']};
+  }
+  return makePairQ(st, !!cfg.weak, cfg.onlyPairs);
+}
+
+function seqForQuestion(q, k){ // k: 選択肢番号（正解を鳴らすときは q.correct）
+  if(q.type === 'deg'){ return [{m:q.base, t:0, d:3.4}, {m:q.base + q.degs[k], t:1.2, d:1.8}]; }
+  if(q.type === 'chain'){ return [{m:q.refMidi, t:0, d:1.0}, {m:q.refMidi + (k - 7), t:1.3, d:1.5}]; }
+  if(q.type === 'open'){ return [{m:q.midis[k], t:0, d:1.8}]; }
+  if(q.type === 'near'){ return [{m:(k === 0 ? q.midi : (q.ansMidi != null ? q.ansMidi : q.midi)), t:0, d:1.8}]; }
+  if(q.type === 's1'){
+    var iv = (k === 0) ? 1 : 2;
+    return seqInterval(q.base + q.a, q.base + q.a + q.dir * iv);
+  }
+  if(q.type === 'triad'){
+    return seqTriad(q.base, k === 0 ? 4 : 3);
+  }
+  var t = (k === 0) ? q.pair.lo : q.pair.hi;
+  return seqPair(q.base, t.semi, q.fillers);
+}
+function playQuestion(q){ playSeq(seqForQuestion(q, q.correct)); }
+function playOption(q, k){ playSeq(seqForQuestion(q, k)); }
+
+// ============ ラウンド制御 ============
+var round = null, plan = null;
+
+function startRound(cfg){
+  if((cfg.stage === 's3' || cfg.stage === 's4') && settings.pairs.length === 0){
+    settings.pairs = DEFAULT_PAIRS.slice(); saveJSON(SET_KEY, settings); buildPairList();
+  }
+  ac();
+  round = {cfg:cfg, qs:[], i:0, score:0, log:[], answered:false, base:cfg.count, retryN:0, retryOk:0};
+  if(cfg.stage === 'chain' || cfg.stage === 'chainS' || cfg.stage === 'chainW'){
+    round.qs = makeChainQuestions(cfg.count, cfg.stage);
+    round.base = round.qs.length;
+  }else{
+    for(var i=0;i<cfg.count;i++){ round.qs.push(makeQuestion(cfg)); }
+  }
+  var bn = $('planBanner');
+  if(plan){
+    bn.classList.remove('hidden');
+    bn.textContent = '今日の練習 ' + (plan.i + 1) + '/' + plan.items.length + '：' + cfg.label;
+  }else{
+    bn.classList.remove('hidden');
+    bn.textContent = cfg.label;
+  }
+  show('quiz');
+  showQuestion();
+}
+
+function titleFor(q){
+  if(q.type === 'deg') return '基準音を「ド」として、あとから鳴った音は、何ですか？';
+  if(q.type === 'chain') return 'この音は、基準音から何半音ずれていますか？（上は＋、下は−）';
+  if(q.type === 'open') return 'いま鳴った音は、どの開放弦の音でしょう？';
+  if(q.type === 'near') return 'この音は、一番近い開放弦から何半音ずれていますか？';
+  if(q.type === 's1') return '2つの音の幅は、どちらでしょう？';
+  if(q.type === 'triad') return 'この和音は、どちらでしょう？';
+  if(q.fillers) return '基準音「ド」のあと、間に音をはさんで最後に鳴った音は、どちらでしょう？';
+  return '基準音「ド」のあとに鳴った音は、どちらでしょう？';
+}
+
+function showQuestion(){
+  var q = round.qs[round.i];
+  round.answered = false;
+  var n = round.qs.length;
+  $('progText').textContent = (round.i + 1) + ' / ' + n + '　正解 ' + round.score;
+  $('progBar').style.width = (round.i / n * 100) + '%';
+  $('qTitle').textContent = (q.isRetry ? '【さっき間違えた問題です】' : '') + titleFor(q);
+  var box = $('choices');
+  box.innerHTML = '';
+  var sub = '';
+  if((q.type === 'pair' || q.type === 'triad') && settings.tonicMode !== 'any'){
+    var tpc2 = ((q.base % 12) + 12) % 12;
+    if(ANCHOR_NAMES[tpc2] && anchorPcs().indexOf(tpc2) >= 0){
+      sub = '基準音「ド」は、開放弦の「' + ANCHOR_NAMES[tpc2] + '」の高さです。';
+    }
+  }
+  if(q.type === 'deg'){
+    sub = '基準音は鳴り続けます。あとから鳴る音の「主音に対する役割」を聴き分けます。主音に戻りたい／落ち着かない、などの感じを手がかりにします。';
+  }
+  if(q.type === 'chain'){
+    sub = q.isReturn
+      ? '確認：連鎖のはじめの基準音（主音）に戻って、いまの音を確かめます。'
+      : '連鎖 ' + q.step + '/5：' + (q.step === 1 ? '最初の基準音は主音です。' : '前の音が、今回の基準音です。');
+  }
+  $('qSub').textContent = sub;
+  if(q.type === 'near'){
+    buildNearUI(q);
+  }else{
+    q.names.forEach(function(nm, idx){
+      var b = document.createElement('button');
+      b.className = (q.type === 'chain') ? 'key' : 'big';
+      b.textContent = nm;
+      b.addEventListener('click', function(){ answer(idx); });
+      box.appendChild(b);
+    });
+  }
+  $('feedback').classList.add('hidden');
+  $('revealBtns').classList.add('hidden');
+  $('revealBtns').innerHTML = '';
+  $('afterWrong').classList.add('hidden');
+  $('btnNext').classList.add('hidden');
+  $('btnTonic').classList.toggle('hidden', q.type !== 'pair' && q.type !== 'chain' && q.type !== 'deg');
+  renderGuide(q);
+  playQuestion(q);
+}
+
+function record(q, ok){
+  if(q.isRetry) return;
+  logEntry(q.key, q.names[q.correct], (q.type === 'near') ? (q.ansText || '') : (q.ansIdx != null ? q.names[q.ansIdx] : ''), ok);
+  var s = stats.byKey[q.key] || (stats.byKey[q.key] = {n:0, ok:0, t:{}});
+  s.n++; if(ok) s.ok++;
+  var tn = q.names[q.correct];
+  var e = s.t[tn] || (s.t[tn] = {n:0, ok:0});
+  e.n++; if(ok) e.ok++;
+  var h = stats.hist[q.stage] || (stats.hist[q.stage] = []);
+  if(!q.hint) h.push(!!ok);
+  while(h.length > HIST_LEN) h.shift();
+  saveJSON(STAT_KEY, stats);
+}
+
+function answer(idx){
+  if(round.answered) return;
+  if(round.qs[round.i].type === 'near') return;
+  round.answered = true;
+  var q = round.qs[round.i];
+  var ok = (idx === q.correct);
+  q.ansIdx = idx;
+  if(q.isRetry){ round.retryN++; if(ok) round.retryOk++; }
+  else if(ok) round.score++;
+  round.log.push({q:q, ans:idx, ok:ok});
+  record(q, ok);
+  if(!ok && !q.isRetry){
+    var copy = {}, kk;
+    for(kk in q){ if(Object.prototype.hasOwnProperty.call(q, kk)) copy[kk] = q[kk]; }
+    copy.isRetry = true;
+    round.qs.splice(Math.min(round.i + 3, round.qs.length), 0, copy);
+  }
+
+  var btns = $('choices').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    btns[i].disabled = true;
+    if(i === q.correct) btns[i].classList.add('good');
+    else if(i === idx) btns[i].classList.add('bad');
+  }
+  var fb = $('feedback');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
+  fb.innerHTML = '';
+  var b = document.createElement('b');
+  b.textContent = ok ? '正解' : '不正解';
+  fb.appendChild(b);
+  fb.appendChild(document.createTextNode('　正しくは「' + q.names[q.correct] + '」でした。'));
+  var memo = stats.words[q.key];
+  if(memo){
+    var md = document.createElement('div');
+    md.className = 'hint';
+    md.textContent = '前に書いたメモ：「' + memo + '」';
+    fb.appendChild(md);
+  }
+  var aw = $('afterWrong');
+  if(!ok){
+    aw.classList.remove('hidden');
+    $('wordInput').value = memo || '';
+    playBoth(q);
+  }else{
+    aw.classList.add('hidden');
+  }
+  $('progText').textContent = (round.i + 1) + ' / ' + round.qs.length + '　正解 ' + round.score;
+
+  var rb = $('revealBtns');
+  rb.innerHTML = '';
+  var revealKs = q.names.length > 2
+    ? (idx === q.correct ? [q.correct] : [q.correct, idx])
+    : q.names.map(function(x, k){ return k; });
+  revealKs.forEach(function(k){
+    var bt = document.createElement('button');
+    bt.textContent = '「' + q.names[k] + '」を聴く';
+    bt.addEventListener('click', function(){ playOption(q, k); });
+    rb.appendChild(bt);
+  });
+  rb.classList.remove('hidden');
+
+  var nx = $('btnNext');
+  nx.textContent = (round.i + 1 >= round.qs.length) ? '結果を見る（Enter）' : '次へ（Enter）';
+  nx.classList.remove('hidden');
+}
+
+var nearSel = {a:null, o:null};
+function buildNearUI(q){
+  var box = $('choices');
+  box.innerHTML = '';
+  nearSel = {a:null, o:null};
+  var wrap = document.createElement('div');
+  wrap.style.width = '100%';
+  var sub = document.createElement('button');
+  function upd(){ sub.disabled = (nearSel.a === null || nearSel.o === null); }
+  function mark(row, btn){
+    var bs = row.querySelectorAll('button');
+    for(var i=0;i<bs.length;i++) bs[i].classList.remove('good');
+    btn.classList.add('good');
+  }
+  function rowOf(text){
+    var d = document.createElement('div');
+    d.style.margin = '10px 0';
+    var l = document.createElement('div');
+    l.className = 'hint'; l.textContent = text;
+    var r = document.createElement('div');
+    r.className = 'row';
+    d.appendChild(l); d.appendChild(r); wrap.appendChild(d);
+    return r;
+  }
+  var r1 = rowOf('一番近い開放弦は？');
+  q.anchors.forEach(function(pc){
+    var b = document.createElement('button');
+    b.className = 'big'; b.textContent = ANCHOR_NAMES[pc];
+    b.addEventListener('click', function(){ nearSel.a = pc; mark(r1, b); upd(); });
+    r1.appendChild(b);
+  });
+  var r2 = rowOf('そこから何半音ずれている？（上は＋、下は−）');
+  [-2, -1, 0, 1, 2].forEach(function(o){
+    var b = document.createElement('button');
+    b.style.minWidth = '56px';
+    b.textContent = o === 0 ? '0' : (o > 0 ? '＋' + o : '−' + (-o));
+    b.addEventListener('click', function(){ nearSel.o = o; mark(r2, b); upd(); });
+    r2.appendChild(b);
+  });
+  var r3 = rowOf('確認用に開放弦を聴く（使うと、合格判定には数えません）');
+  q.anchors.forEach(function(pc){
+    var b = document.createElement('button');
+    b.textContent = '開放弦「' + ANCHOR_NAMES[pc] + '」';
+    b.addEventListener('click', function(){ q.hint = true; ac(); playSeq([{m:openMidi(q.c0, pc), t:0, d:1.8}]); });
+    r3.appendChild(b);
+  });
+  sub.className = 'primary';
+  sub.id = 'nearSubmit';
+  sub.textContent = '答える';
+  sub.disabled = true;
+  sub.addEventListener('click', answerNear);
+  wrap.appendChild(sub);
+  box.appendChild(wrap);
+}
+function answerNear(){
+  if(!round || round.answered || nearSel.a === null || nearSel.o === null) return;
+  var q = round.qs[round.i];
+  var ok = (sdiff(q.targetPc, nearSel.a) === nearSel.o);
+  var ansPc = (((nearSel.a + nearSel.o) % 12) + 12) % 12;
+  q.ansMidi = q.midi + ((ansPc - q.targetPc + 18) % 12) - 6;
+  var ansText = ANCHOR_NAMES[nearSel.a] + ' ' + signedText(nearSel.o);
+  round.answered = true;
+  if(q.isRetry){ round.retryN++; if(ok) round.retryOk++; }
+  else if(ok) round.score++;
+  round.log.push({q:q, ans:-1, ansText:ansText, ok:ok});
+  q.ansText = ansText;
+  record(q, ok);
+  if(!ok && !q.isRetry){
+    var copy = {}, kk;
+    for(kk in q){ if(Object.prototype.hasOwnProperty.call(q, kk)) copy[kk] = q[kk]; }
+    copy.isRetry = true; copy.hint = false; copy.ansMidi = null;
+    round.qs.splice(Math.min(round.i + 3, round.qs.length), 0, copy);
+  }
+  var btns = $('choices').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++) btns[i].disabled = true;
+  var fb = $('feedback');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
+  fb.innerHTML = '';
+  var b = document.createElement('b');
+  b.textContent = ok ? '正解' : '不正解';
+  fb.appendChild(b);
+  fb.appendChild(document.createTextNode('　一番近い開放弦での答えは「' + q.names[0] + '」です。（あなたの答え：' + ansText + '）'));
+  function note(t){ var d = document.createElement('div'); d.className = 'hint'; d.textContent = t; fb.appendChild(d); }
+  if(ok && Math.abs(nearSel.o) > q.nearMin){ note('音としては合っています。一番近い開放弦を基準にすると、ずれが小さくなります。'); }
+  if(q.hint){ note('ヒントを使ったので、合格判定には数えません。'); }
+  var memo = stats.words[q.key];
+  if(memo){ note('前に書いたメモ：「' + memo + '」'); }
+  var aw = $('afterWrong');
+  if(!ok){ aw.classList.remove('hidden'); $('wordInput').value = memo || ''; playBoth(q); }
+  else{ aw.classList.add('hidden'); }
+  $('progText').textContent = (round.i + 1) + ' / ' + round.qs.length + '　正解 ' + round.score;
+  var rb = $('revealBtns');
+  rb.innerHTML = '';
+  function addBtn(text, fn){ var bt = document.createElement('button'); bt.textContent = text; bt.addEventListener('click', fn); rb.appendChild(bt); }
+  addBtn('正解の音を聴く', function(){ playOption(q, 0); });
+  addBtn('あなたの答えの音を聴く', function(){ playOption(q, 1); });
+  q.anchors.forEach(function(pc){
+    addBtn('開放弦「' + ANCHOR_NAMES[pc] + '」', function(){ playSeq([{m:openMidi(q.c0, pc), t:0, d:1.8}]); });
+  });
+  rb.classList.remove('hidden');
+  var nx = $('btnNext');
+  nx.textContent = (round.i + 1 >= round.qs.length) ? '結果を見る（Enter）' : '次へ（Enter）';
+  nx.classList.remove('hidden');
+}
+
+function saveWord(){
+  if(!round) return;
+  var q = round.qs[round.i];
+  if(!q || $('afterWrong').classList.contains('hidden')) return;
+  var v = $('wordInput').value.trim();
+  if(v) stats.words[q.key] = v; else delete stats.words[q.key];
+  saveJSON(STAT_KEY, stats);
+}
+function nextQuestion(){
+  if(!round || !round.answered) return;
+  saveWord();
+  round.i++;
+  if(round.i >= round.qs.length) finishRound();
+  else showQuestion();
+}
+
+function finishRound(){
+  var n = round.base;
+  $('scoreText').textContent = round.score + ' / ' + n;
+  var sub = '正解率 ' + Math.round(round.score / n * 100) + '%';
+  var sid = round.cfg.stage;
+  if(stagePassed(sid)) sub += '　このステージは合格圏です（直近の正解率 ' + Math.round(histAcc(sid) * 100) + '%）';
+  if(round.retryN) sub += '　復習問題 ' + round.retryOk + ' / ' + round.retryN;
+  $('scoreSub').textContent = sub;
+
+  var box = $('missList');
+  box.innerHTML = '';
+  var misses = round.log.filter(function(x){ return !x.ok && !x.q.isRetry; });
+  if(misses.length === 0){
+    box.textContent = '全問正解です。';
+  }else{
+    var groups = {}, order = [];
+    misses.forEach(function(m){
+      var gk = m.q.key + '|' + (m.ansText || m.ans);
+      if(!groups[gk]){ groups[gk] = {q:m.q, ans:m.ans, ansText:m.ansText, n:0}; order.push(gk); }
+      groups[gk].n++;
+    });
+    order.sort(function(x, y){ return groups[y].n - groups[x].n; });
+    var th = document.createElement('div');
+    th.className = 'hint';
+    th.textContent = '間違いの傾向';
+    box.appendChild(th);
+    order.forEach(function(gk){
+      var gr = groups[gk];
+      var row = document.createElement('div');
+      row.className = 'row';
+      row.style.margin = '4px 0';
+      var tx = document.createElement('span');
+      tx.textContent = '「' + gr.q.names[gr.q.correct] + '」を「' + (gr.ansText || gr.q.names[gr.ans]) + '」と聞いた：' + gr.n + '回';
+      row.appendChild(tx);
+      if(gr.q.type === 'pair'){
+        var fb2 = document.createElement('button');
+        fb2.textContent = 'この2択を集中練習（10問）';
+        fb2.addEventListener('click', function(){
+          plan = null;
+          startRound({stage:'s3', count:10, label:'集中練習（' + pairLabel(gr.q.pair) + '）', onlyPairs:[gr.q.pair.id]});
+        });
+        row.appendChild(fb2);
+      }
+      box.appendChild(row);
+    });
+    var h = document.createElement('div');
+    h.className = 'hint';
+    h.style.marginTop = '10px';
+    h.textContent = '間違えた問題（出た音 → あなたの答え）';
+    box.appendChild(h);
+    misses.forEach(function(m){
+      var d = document.createElement('div');
+      d.className = 'miss';
+      var t = document.createElement('div');
+      t.textContent = '「' + m.q.names[m.q.correct] + '」→「' + (m.ansText || m.q.names[m.ans]) + '」と答えた';
+      d.appendChild(t);
+      var r = document.createElement('div');
+      r.className = 'row'; r.style.marginTop = '6px';
+      var ks = (m.q.type === 'near') ? [0, 1] : [m.q.correct, m.ans];
+      ks.forEach(function(k){
+        var bt = document.createElement('button');
+        bt.textContent = (m.q.type === 'near') ? (k === 0 ? '正解の音を聴く' : 'あなたの答えの音を聴く') : '「' + m.q.names[k] + '」を聴く';
+        bt.addEventListener('click', function(){ playOption(m.q, k); });
+        r.appendChild(bt);
+      });
+      d.appendChild(r);
+      box.appendChild(d);
+    });
+  }
+
+  var rb = $('resBanner');
+  var hasNext = false;
+  if(plan){
+    plan.results.push({label:round.cfg.label, score:round.score, n:n});
+    hasNext = plan.i + 1 < plan.items.length;
+    rb.classList.remove('hidden');
+    rb.textContent = '今日の練習 ' + (plan.i + 1) + '/' + plan.items.length + '：' + round.cfg.label;
+  }else{
+    rb.classList.add('hidden');
+  }
+  $('btnNextPlan').classList.toggle('hidden', !hasNext);
+  if(hasNext) $('btnNextPlan').textContent = '次のメニューへ：' + plan.items[plan.i + 1].label;
+  $('btnAgain').classList.toggle('hidden', !!plan);
+  $('btnResNotes').classList.toggle('hidden', !(plan && !hasNext));
+
+  if(plan && !hasNext){
+    var sum = document.createElement('div');
+    sum.className = 'miss';
+    var hh = document.createElement('div');
+    hh.className = 'hint'; hh.textContent = '今日の練習のまとめ';
+    sum.appendChild(hh);
+    plan.results.forEach(function(r){
+      var line = document.createElement('div');
+      line.textContent = r.label + '：' + r.score + ' / ' + r.n;
+      sum.appendChild(line);
+    });
+    var nt = document.createElement('div');
+    nt.className = 'hint';
+    nt.textContent = '余裕があれば、1曲分を探して耳コピノートで答え合わせをしてください。';
+    sum.appendChild(nt);
+    box.insertBefore(sum, box.firstChild);
+  }
+  show('result');
+}
+
+function startPlan(){
+  var cur = STAGES[currentStageIdx()].id;
+  plan = {i:0, results:[], items:[
+    {stage:'d1', count:5,  label:'ウォームアップ（ドレミファソ）'},
+    {stage:cur,  count:10, label:'今日のメイン（' + STAGES[currentStageIdx()].name + '）'},
+    {stage:'s3', count:5,  label:'弱点の復習（半音ペア）', weak:true}
+  ]};
+  if(currentStageIdx() <= stageIndex('d2')){ plan.items = plan.items.slice(1, 2); plan.items.push({stage:'d1', count:5, label:'復習（ドレミファソ）'}); if(cur === 'd1'){ plan.items.pop(); } }
+  startRound(plan.items[0]);
+}
+function nextPlan(){
+  if(!plan) return;
+  plan.i++;
+  startRound(plan.items[plan.i]);
+}
+
+// ============ 成績画面 ============
+function keyLabel(k){
+  if(k.indexOf('lesson:') === 0) return '学習編 ' + k.slice(7);
+  if(k === 'd1') return '度数当て（ドレミファソ）';
+  if(k === 'd2') return '度数当て（ドレミファソラシ）';
+  if(k === 's1') return '半音と全音';
+  if(k === 's2') return '長調 / 短調';
+  if(k === 'open') return '開放弦テスト';
+  if(k === 'near') return '最寄りの開放弦から';
+  if(k === 'chainS') return '連鎖練習①（半音だけ）';
+  if(k === 'chainW') return '連鎖練習②（全音だけ）';
+  if(k === 'chain') return '連鎖練習③（ふつうの旋律）';
+  return pairById(k) ? pairLabel(pairById(k)) : k;
+}
+function renderStats(){
+  var body = $('statsBody');
+  body.innerHTML = '';
+  var keys = Object.keys(stats.byKey);
+  if(keys.length === 0){ body.textContent = 'まだ記録がありません。'; return; }
+  var tbl = document.createElement('table');
+  tbl.innerHTML = '<tr><th>種類</th><th>正解率</th><th>出た音ごとの正解</th></tr>';
+  var order = ['d1', 'd2', 's1', 's2', 'open', 'near', 'chainS', 'chainW', 'chain'].concat(PAIRS.map(function(p){ return p.id; }));
+  order.forEach(function(k){
+    var s = stats.byKey[k];
+    if(!s) return;
+    var label = keyLabel(k);
+    var parts = Object.keys(s.t).map(function(nm){ return '「' + nm + '」 ' + s.t[nm].ok + '/' + s.t[nm].n; });
+    var tr = document.createElement('tr');
+    var c1 = document.createElement('td'); c1.textContent = label;
+    var c2 = document.createElement('td'); c2.textContent = pct(s.ok, s.n) + '（' + s.ok + '/' + s.n + '）';
+    var c3 = document.createElement('td'); c3.textContent = parts.join('　');
+    tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
+    tbl.appendChild(tr);
+  });
+  body.appendChild(tbl);
+  var wk = Object.keys(stats.words);
+  if(wk.length){
+    var wt = document.createElement('div');
+    wt.className = 'hint'; wt.style.marginTop = '12px';
+    wt.textContent = '自分で書いたメモ';
+    body.appendChild(wt);
+    wk.forEach(function(k){
+      var label = keyLabel(k);
+      var d = document.createElement('div');
+      d.textContent = label + '：' + stats.words[k];
+      body.appendChild(d);
+    });
+  }
+}
+
+// ============ 自由に聴く ============
+function renderFree(){
+  var id = $('freePair').value;
+  var box = $('freeBtns');
+  box.innerHTML = '';
+  var base = fixedBase();
+  function add(text, fn){
+    var b = document.createElement('button');
+    b.textContent = text;
+    b.addEventListener('click', fn);
+    box.appendChild(b);
+  }
+  if(id === 's1'){
+    add('半音（ミ → ファ）', function(){ playSeq(seqInterval(base + 4, base + 5)); });
+    add('全音（ド → レ）', function(){ playSeq(seqInterval(base, base + 2)); });
+    add('半音（ファ → ミ）', function(){ playSeq(seqInterval(base + 5, base + 4)); });
+    add('全音（レ → ド）', function(){ playSeq(seqInterval(base + 2, base)); });
+  }else if(id === 'triad'){
+    add('長調（ド ミ ソ）', function(){ playSeq(seqTriad(base, 4)); });
+    add('短調（ド ♭ミ ソ）', function(){ playSeq(seqTriad(base, 3)); });
+  }else{
+    var p = pairById(id);
+    add('ドだけ', function(){ playTonicOnly(base); });
+    add('ド → ' + p.lo.name, function(){ playSeq(seqPair(base, p.lo.semi)); });
+    add('ド → ' + p.hi.name, function(){ playSeq(seqPair(base, p.hi.semi)); });
+    add(p.lo.name + ' → ' + p.hi.name, function(){ playSeq(seqInterval(base + p.lo.semi, base + p.hi.semi)); });
+  }
+}
+
+// ============ 耳コピノート ============
+var BASE_PC = {'ド':0, 'レ':2, 'ミ':4, 'ファ':5, 'ソ':7, 'ラ':9, 'シ':11};
+var PC_NAMES = ['ド','♯ド','レ','♯レ','ミ','ファ','♯ファ','ソ','♯ソ','ラ','♯ラ','シ'];
+function normalizeKana(s){
+  return s.replace(/ふぁ/g, 'ファ').replace(/ど/g, 'ド').replace(/れ/g, 'レ').replace(/み/g, 'ミ')
+          .replace(/そ/g, 'ソ').replace(/ら/g, 'ラ').replace(/し/g, 'シ').replace(/[＃]/g, '#');
+}
+function parseNotes(str){
+  var s = normalizeKana(str);
+  var re = /([♯#♭]?)(ファ|ド|レ|ミ|ソ|ラ|シ)/g;
+  var out = [], m, last = 0, bad = '';
+  while((m = re.exec(s)) !== null){
+    var gap = s.slice(last, m.index).replace(/[\sー\-・、,，|/／　]/g, '');
+    bad += gap;
+    last = re.lastIndex;
+    var acc = m[1] === '♭' ? -1 : (m[1] ? 1 : 0);
+    var pc = ((BASE_PC[m[2]] + acc) % 12 + 12) % 12;
+    out.push({pc:pc, label:(m[1] === '#' ? '♯' : m[1]) + m[2], acc:acc !== 0});
+  }
+  bad += s.slice(last).replace(/[\sー\-・、,，|/／　]/g, '');
+  return {notes:out, bad:bad};
+}
+function sdiff(a, b){ // a - b を -6..+5 に
+  var d = ((a - b) % 12 + 12) % 12;
+  return d > 6 ? d - 12 : d;
+}
+// ---- 例題 ----
+var MAJOR_PCS = [0, 2, 4, 5, 7, 9, 11];
+var FLAT_NAMES = ['ド','♭レ','レ','♭ミ','ミ','ファ','♭ソ','ソ','♭ラ','ラ','♭シ','シ'];
+var LEVELS = {
+  1: 'レベル1：半音のない曲（著作権切れの曲）',
+  2: 'レベル2：半音が1つ入る（オリジナル）',
+  3: 'レベル3：短調（♭が入る）',
+  4: 'レベル4：総合（オリジナル）'
+};
+var EXAMPLES = [
+  {lv:1, title:'カエルの歌（出だし）', src:'ドイツ民謡（著作権切れ）', flat:false, mode:'長調', semis:[0,2,4,5,4,2,0,4,5,7,9,7,5,4]},
+  {lv:1, title:'きらきら星（出だし）', src:'フランス民謡（著作権切れ）', flat:false, mode:'長調', semis:[0,0,7,7,9,9,7,5,5,4,4,2,2,0]},
+  {lv:1, title:'歓喜の歌（出だし）', src:'ベートーヴェン作曲（著作権切れ）', flat:false, mode:'長調', semis:[4,4,5,7,7,5,4,2,0,0,2,4,4,2,2]},
+  {lv:2, title:'オリジナルA', src:'この練習用に作ったメロディ', flat:false, mode:'長調', semis:[0,4,7,6,7,4,2,0]},
+  {lv:2, title:'オリジナルB', src:'この練習用に作ったメロディ', flat:false, mode:'長調', semis:[4,7,9,10,9,7,4,0]},
+  {lv:2, title:'オリジナルC', src:'この練習用に作ったメロディ', flat:false, mode:'長調', semis:[7,9,11,12,11,9,8,9,7]},
+  {lv:3, title:'運命の動機', src:'ベートーヴェン作曲（著作権切れ）', flat:true, mode:'短調', semis:[7,7,7,3,5,5,5,2]},
+  {lv:3, title:'オリジナルD', src:'この練習用に作ったメロディ', flat:true, mode:'短調', semis:[0,3,7,8,7,5,3,2,0]},
+  {lv:3, title:'オリジナルE', src:'この練習用に作ったメロディ', flat:true, mode:'短調', semis:[7,10,8,7,5,3,2,0,2,3]},
+  {lv:4, title:'オリジナルF', src:'この練習用に作ったメロディ', flat:true, mode:'長調で始まり、途中で短調の響きが混ざる', semis:[0,4,7,12,11,7,4,3,5,8,12,10,7,5,3,0]},
+  {lv:4, title:'オリジナルG', src:'この練習用に作ったメロディ', flat:false, mode:'長調（途中に半音が2種類）', semis:[9,9,12,11,9,7,6,7,4,7,9,10,9,7,4]}
+];
+var exMode = true, curEx = null, hintShown = 0;
+
+function semisToNames(semis, flat){
+  return semis.map(function(sm){ var pc = ((sm % 12) + 12) % 12; return (flat ? FLAT_NAMES : PC_NAMES)[pc]; });
+}
+function exAnswerText(){ return curEx ? semisToNames(curEx.semis, curEx.flat).join(' ') : ''; }
+function exHintList(ex){
+  var acc = ex.semis.filter(function(sm){ return MAJOR_PCS.indexOf(((sm % 12) + 12) % 12) < 0; }).length;
+  return ['音の数：' + ex.semis.length + '個', '調：' + ex.mode, '♯・♭の付く音：' + acc + '個',
+          '最初の音：' + semisToNames([ex.semis[0]], ex.flat)[0]];
+}
+function fillExLevels(){
+  var sel = $('exLevel');
+  sel.innerHTML = '';
+  Object.keys(LEVELS).forEach(function(k){
+    var o = document.createElement('option');
+    o.value = k; o.textContent = LEVELS[k];
+    sel.appendChild(o);
+  });
+  fillExSel();
+}
+function fillExSel(){
+  var lv = parseInt($('exLevel').value, 10);
+  var sel = $('exSel');
+  sel.innerHTML = '';
+  EXAMPLES.forEach(function(ex, i){
+    if(ex.lv === lv){
+      var o = document.createElement('option');
+      o.value = String(i); o.textContent = ex.title;
+      sel.appendChild(o);
+    }
+  });
+  loadExample();
+}
+function loadExample(){
+  var v = $('exSel').value;
+  curEx = (v === '') ? null : EXAMPLES[parseInt(v, 10)];
+  hintShown = 0;
+  $('exHints').textContent = '';
+  $('cmpOut').innerHTML = '';
+  $('btnSaveNote').disabled = true;
+  lastCompare = null;
+  $('noteGuess').value = '';
+  resetBuilder();
+  if(curEx){
+    $('exDesc').textContent = curEx.src;
+    $('noteTitle').value = curEx.title;
+  }
+}
+function setNoteMode(ex){
+  exMode = ex;
+  $('exBox').classList.toggle('hidden', !ex);
+  $('actualWrap').classList.toggle('hidden', ex);
+  $('tabEx').classList.toggle('primary', ex);
+  $('tabFree').classList.toggle('primary', !ex);
+  $('cmpOut').innerHTML = '';
+  $('btnSaveNote').disabled = true;
+  lastCompare = null;
+  $('btnSeqBoth').classList.toggle('hidden', !ex);
+  if(ex){ loadExample(); } else { $('noteTitle').value = ''; resetBuilder(); }
+}
+function pairIdByLowPc(pc){
+  for(var i=0;i<PAIRS.length;i++){ if((PAIRS[i].lo.semi % 12) === pc) return PAIRS[i].id; }
+  return null;
+}
+
+// ---- 鳴らして探す ----
+var seq = [], tries = 0;
+function useFlat(){ return $('flatNotation').checked; }
+function nameOfSemi(sm){ var pc = ((sm % 12) + 12) % 12; return (useFlat() ? FLAT_NAMES : PC_NAMES)[pc]; }
+function octShift(){ return parseInt($('seqOct').value, 10) || 0; }
+function builderBase(){ return fixedBase(); }
+function stepSec(){ return parseFloat($('exSpeed').value) || 0.6; }
+function buildKeys(){
+  var box = $('keys');
+  box.innerHTML = '';
+  for(var i=0;i<=12;i++){
+    (function(sm){
+      var b = document.createElement('button');
+      b.className = 'key' + ([1, 3, 6, 8, 10].indexOf(sm) >= 0 ? ' black' : '');
+      b.dataset.sm = String(sm);
+      b.addEventListener('click', function(){
+        var v = sm + octShift();
+        seq.push(v);
+        ac();
+        playSeq([{m:builderBase() + v, t:0, d:1.0}]);
+        renderSeq();
+      });
+      box.appendChild(b);
+    })(i);
+  }
+  refreshKeys();
+}
+function refreshKeys(){
+  var bs = $('keys').querySelectorAll('button');
+  for(var i=0;i<bs.length;i++){
+    var sm = parseInt(bs[i].dataset.sm, 10);
+    bs[i].textContent = nameOfSemi(sm) + (sm === 12 ? '↑' : '');
+  }
+}
+function renderSeq(){
+  $('seqView').textContent = seq.length ? seq.map(nameOfSemi).join(' ') : '（まだありません）';
+}
+function updateTry(){ $('tryCount').textContent = String(tries); }
+function resetBuilder(){ seq = []; tries = 0; renderSeq(); updateTry(); }
+function playMelodyThen(base, a, b, step){
+  var out = newMaster();
+  tone(out, base, 0, 1.0);
+  var t = 1.4;
+  a.forEach(function(sm, i){ tone(out, base + sm, t, step * (i === a.length - 1 ? 1.7 : 0.95)); t += step; });
+  t += 0.7;
+  b.forEach(function(sm, i){ tone(out, base + sm, t, step * (i === b.length - 1 ? 1.7 : 0.95)); t += step; });
+}
+
+function alignNotes(g, a){
+  var n = g.length, m = a.length;
+  var GAP = 1.1;
+  function sub(x, y){ var d = Math.abs(sdiff(x.pc, y.pc)); return d === 0 ? 0 : (d === 1 ? 0.6 : 1); }
+  var dp = [], i, j;
+  for(i=0;i<=n;i++){ dp.push([]); for(j=0;j<=m;j++) dp[i].push(0); }
+  for(i=1;i<=n;i++) dp[i][0] = i * GAP;
+  for(j=1;j<=m;j++) dp[0][j] = j * GAP;
+  for(i=1;i<=n;i++){
+    for(j=1;j<=m;j++){
+      dp[i][j] = Math.min(dp[i-1][j-1] + sub(g[i-1], a[j-1]), dp[i-1][j] + GAP, dp[i][j-1] + GAP);
+    }
+  }
+  var res = [];
+  i = n; j = m;
+  while(i > 0 || j > 0){
+    if(i > 0 && j > 0 && Math.abs(dp[i][j] - (dp[i-1][j-1] + sub(g[i-1], a[j-1]))) < 1e-9){
+      res.push({g:g[i-1], a:a[j-1]}); i--; j--;
+    }else if(i > 0 && Math.abs(dp[i][j] - (dp[i-1][j] + GAP)) < 1e-9){
+      res.push({g:g[i-1], a:null}); i--;
+    }else{
+      res.push({g:null, a:a[j-1]}); j--;
+    }
+  }
+  return res.reverse();
+}
+var lastCompare = null;
+
+function compareNotes(){
+  var g = parseNotes($('noteGuess').value);
+  var a = parseNotes(exMode ? exAnswerText() : $('noteActual').value);
+  var out = $('cmpOut');
+  out.innerHTML = '';
+  lastCompare = null;
+  $('btnSaveNote').disabled = true;
+  if(!g.notes.length || !a.notes.length){
+    out.textContent = '自分の答えと正解の両方に、音を入力してください。';
+    return;
+  }
+  function line(text, cls){
+    var d = document.createElement('div');
+    d.textContent = text;
+    if(cls) d.className = cls;
+    out.appendChild(d);
+  }
+  if(g.bad || a.bad){
+    line('認識できなかった文字があります：「' + (g.bad + a.bad) + '」（音の抜けではないか確認してください）', 'hint');
+  }
+  var pairs = alignNotes(g.notes, a.notes);
+  var exact = 0, semi = 0, other = 0, hi = 0, lo = 0, missG = 0, extraG = 0;
+  var rows = [];
+  var no = 0;
+  pairs.forEach(function(pr){
+    no++;
+    if(pr.g && pr.a){
+      var d = sdiff(pr.g.pc, pr.a.pc);
+      if(d === 0) exact++;
+      else if(Math.abs(d) === 1){ semi++; if(d > 0) hi++; else lo++; }
+      else other++;
+      rows.push({i:no, g:pr.g.label, a:pr.a.label, d:d});
+    }else if(pr.a){
+      missG++;
+      rows.push({i:no, g:'（なし）', a:pr.a.label, d:null, kind:'抜け'});
+    }else{
+      extraG++;
+      rows.push({i:no, g:pr.g.label, a:'（なし）', d:null, kind:'余分'});
+    }
+  });
+  var sc = document.createElement('div');
+  sc.className = 'score';
+  sc.textContent = exact + ' / ' + a.notes.length;
+  out.appendChild(sc);
+  line('完全一致 ' + exact + '個、半音ずれ ' + semi + '個、それ以上のずれ ' + other + '個', 'hint');
+  if(g.notes.length !== a.notes.length){
+    line('音の数が違います（あなた ' + g.notes.length + '個、正解 ' + a.notes.length + '個）。抜けや余分を考慮して並べて比べています。入力の抜けでないか確認してください。', 'hint');
+  }else if(missG || extraG){
+    line('音の並びが大きくずれているため、一部を「抜け」「余分」として並べています。', 'hint');
+  }
+  if(semi){
+    line('半音ずれのうち、あなたの答えが高かったのは ' + hi + '個、低かったのは ' + lo + '個です。', 'hint');
+  }
+  // 全体のずれ（調の取り違え）
+  var both = pairs.filter(function(pr){ return pr.g && pr.a; });
+  var best = 0, bestM = exact;
+  var shifts = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
+  for(var si=0;si<shifts.length;si++){
+    var k = shifts[si];
+    var mm = 0;
+    both.forEach(function(pr){ if(sdiff(pr.g.pc + k, pr.a.pc) === 0) mm++; });
+    if(mm > bestM){ bestM = mm; best = k; }
+  }
+  if(best !== 0 && bestM >= exact + 2){
+    var kk = best > 0 ? best : -best;
+    line('あなたの答え全体を' + kk + '半音' + (best > 0 ? '上' : '下') + 'にずらすと、一致が' + bestM + '個に増えます。調（主音）の取り違えの可能性があります。', 'd-semi');
+  }
+  // 白鍵への寄り
+  var ga = 0, aa = 0;
+  g.notes.forEach(function(x){ if(x.acc) ga++; });
+  a.notes.forEach(function(x){ if(x.acc) aa++; });
+  if(aa > ga){
+    line('♯・♭の付く音は、あなたの答えが' + ga + '個、正解が' + aa + '個です。半音の音を、近い白鍵の音に寄せて聞いた可能性があります。', 'd-semi');
+  }
+  // 音ごとの表
+  var tbl = document.createElement('table');
+  tbl.style.marginTop = '10px';
+  tbl.innerHTML = '<tr><th>#</th><th>あなた</th><th>正解</th><th>差</th></tr>';
+  rows.forEach(function(r){
+    var tr = document.createElement('tr');
+    var cls, txt;
+    if(r.d === null){ cls = 'd-ng'; txt = r.kind; }
+    else{
+      cls = r.d === 0 ? 'd-ok' : (Math.abs(r.d) === 1 ? 'd-semi' : 'd-ng');
+      txt = r.d === 0 ? '一致' : (Math.abs(r.d) === 1 ? '半音' + (r.d > 0 ? '高い' : '低い') : Math.abs(r.d) + '半音' + (r.d > 0 ? '高い' : '低い'));
+    }
+    [r.i, r.g, r.a, txt].forEach(function(v, idx){
+      var td = document.createElement('td');
+      td.textContent = v;
+      if(idx === 3) td.className = cls;
+      tr.appendChild(td);
+    });
+    tbl.appendChild(tr);
+  });
+  out.appendChild(tbl);
+
+  if(exMode && curEx){
+    var ma = document.createElement('div');
+    ma.style.marginTop = '10px';
+    ma.textContent = '模範解答：' + exAnswerText();
+    out.appendChild(ma);
+  }
+  var nb = fixedBase();
+  var spd = parseFloat($('exSpeed').value) || 0.6;
+  var startRef = (exMode && curEx) ? curEx.semis[0] : 4;
+  var modelSemis = (exMode && curEx) ? curEx.semis
+                   : pcsToSemis(a.notes.map(function(x){ return x.pc; }), startRef);
+  var guessSemis = pcsToSemis(g.notes.map(function(x){ return x.pc; }), startRef);
+  var prow = document.createElement('div');
+  prow.className = 'row'; prow.style.marginTop = '10px';
+  [['正解を再生', modelSemis], ['あなたの答えを再生', guessSemis]].forEach(function(it){
+    var bt = document.createElement('button');
+    bt.textContent = it[0];
+    bt.addEventListener('click', function(){ playMelody(nb, it[1], spd); });
+    prow.appendChild(bt);
+  });
+  out.appendChild(prow);
+
+  var fm = {};
+  pairs.forEach(function(pr){
+    if(pr.g && pr.a){
+      var dd = sdiff(pr.g.pc, pr.a.pc);
+      if(Math.abs(dd) === 1){
+        var lowPc = dd > 0 ? pr.a.pc : pr.g.pc;
+        var pid = pairIdByLowPc(lowPc);
+        if(pid) fm[pid] = (fm[pid] || 0) + 1;
+      }
+    }
+  });
+  var fk = Object.keys(fm);
+  if(fk.length){
+    var fd = document.createElement('div');
+    fd.style.marginTop = '12px';
+    var ft = document.createElement('div');
+    ft.className = 'hint';
+    ft.textContent = '半音ずれが出たペア：' + fk.map(function(k){ return pairLabel(pairById(k)) + '（' + fm[k] + '回）'; }).join('、');
+    var fbtn = document.createElement('button');
+    fbtn.style.marginTop = '6px';
+    fbtn.textContent = '重点ペアに追加（クイズで多めに出題）';
+    fbtn.addEventListener('click', function(){
+      fk.forEach(function(k){ stats.focus[k] = (stats.focus[k] || 0) + fm[k]; });
+      saveJSON(STAT_KEY, stats);
+      fbtn.disabled = true;
+      fbtn.textContent = '追加しました（ホームに表示されます）';
+    });
+    fd.appendChild(ft); fd.appendChild(fbtn);
+    out.appendChild(fd);
+  }
+
+  lastCompare = {title:$('noteTitle').value.trim(), exact:exact, n:a.notes.length, semi:semi, other:other,
+                 date:new Date().toISOString().slice(0, 10)};
+  $('btnSaveNote').disabled = false;
+}
+
+function renderNoteList(){
+  var box = $('noteList');
+  box.innerHTML = '';
+  if(!notes.length){ box.textContent = 'まだ保存したノートがありません。'; box.className = 'hint'; return; }
+  box.className = '';
+  notes.slice().reverse().slice(0, 15).forEach(function(nt){
+    var d = document.createElement('div');
+    d.className = 'note-item';
+    var l = document.createElement('div');
+    l.textContent = nt.date + '　' + (nt.title || '（無題）') + '　' + nt.exact + '/' + nt.n + '（半音ずれ ' + nt.semi + '、それ以上 ' + nt.other + '）' + (typeof nt.tries === 'number' ? '　試行錯誤 ' + nt.tries + '回' : '');
+    var b = document.createElement('button');
+    b.textContent = '削除';
+    b.addEventListener('click', function(){
+      var idx = notes.indexOf(nt);
+      if(idx >= 0){ notes.splice(idx, 1); saveJSON(NOTE_KEY, notes); renderNoteList(); }
+    });
+    d.appendChild(l); d.appendChild(b);
+    box.appendChild(d);
+  });
+}
+
+// ============ イベント ============
+buildPairList();
+applySettings();
+renderHome();
+
+$('octave').addEventListener('change', readSettings);
+$('count').addEventListener('change', readSettings);
+$('tonicMode').addEventListener('change', readSettings);
+$('tonic').addEventListener('change', readSettings);
+$('anchorE').addEventListener('change', readSettings);
+$('unlockAll').addEventListener('change', readSettings);
+
+$('btnPlan').addEventListener('click', startPlan);
+$('lsPlayAll').addEventListener('click', function(){
+  ac(); var list = [], off = 0;
+  lesson.ds.forEach(function(d){ lessonDirs().forEach(function(dr){ lessonSeq(lessonBase(), d, dr).forEach(function(n){ list.push({m:n.m, t:n.t + off, d:n.d}); }); off += 3.6; }); });
+  playSeq(list);
+});
+$('lsStart').addEventListener('click', function(){
+  lesson.qs = lessonMakeQs(); lesson.i = 0; lesson.score = 0; lesson.miss = {};
+  $('lsPhaseA').classList.add('hidden'); $('lsPhaseB').classList.remove('hidden');
+  lessonShowQ();
+});
+$('lsReplay').addEventListener('click', function(){ var q = lesson.qs[lesson.i]; ac(); playSeq(lessonSeq(q.base, q.d, q.dir)); });
+$('lsNext').addEventListener('click', function(){
+  lesson.i++;
+  if(lesson.i >= lesson.qs.length){ lessonFinish(); } else { lessonShowQ(); }
+});
+$('lsQuit').addEventListener('click', function(){ openLesson(lesson.si, lesson.li); });
+$('lsAgain').addEventListener('click', function(){ openLesson(lesson.si, lesson.li); });
+$('lsNextLesson').addEventListener('click', function(){
+  var set = LESSON_SETS[lesson.si], si = lesson.si, li = lesson.li + 1;
+  if(li >= set.lessons.length){ si = (si + 1) % LESSON_SETS.length; li = 0; }
+  openLesson(si, li);
+});
+$('lsBackHome').addEventListener('click', function(){ renderHome(); show('home'); });
+// ============ クラウド保存 ============
+function cloudGetVal(nm){ return nm === 'stats' ? stats : (nm === 'settings' ? settings : (nm === 'notes' ? notes : qlog)); }
+function cloudKeyOf(nm){ for(var k in CLOUD_DOCS){ if(CLOUD_DOCS[k] === nm) return k; } return null; }
+function setSyncText(t){
+  CLOUD.status = t;
+  ['syncStatus', 'syncStatus2'].forEach(function(id){ var e = $(id); if(e) e.textContent = t; });
+}
+function cloudQueue(nm){
+  if(!CLOUD.ready) return;
+  clearTimeout(cloudTimers[nm]);
+  cloudTimers[nm] = setTimeout(function(){ cloudFlush(nm); }, 1500);
+}
+function cloudFlush(nm){
+  if(!CLOUD.ready) return Promise.resolve();
+  if(cloudBusy[nm]){ cloudQueue(nm); return Promise.resolve(); }
+  cloudBusy[nm] = true;
+  var doc = CLOUD.db.doc('data/users/' + CLOUD.id + '/' + nm);
+  return doc.set({json:JSON.stringify(cloudGetVal(nm)), ts:meta[nm] || Date.now()}).then(function(){
+    cloudBusy[nm] = false;
+    var d = new Date();
+    setSyncText('クラウドにも保存済みです（' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) + '）。ブラウザを閉じても残ります。');
+  }).catch(function(){
+    cloudBusy[nm] = false;
+    setSyncText('クラウドへの保存に失敗しました。この端末には保存されています。「記録を書き出す」でバックアップを取ってください。');
+  });
+}
+function cloudApply(nm, obj){
+  if(nm === 'stats'){
+    if(!obj || !obj.byKey || !obj.hist) return;
+    stats = obj;
+    if(!stats.words) stats.words = {}; if(!stats.focus) stats.focus = {}; if(!stats.lessons) stats.lessons = {};
+  }else if(nm === 'settings'){
+    if(!obj || typeof obj !== 'object') return;
+    settings = obj;
+    if(!settings.tonicMode) settings.tonicMode = 'fixed';
+    if(settings.tonic === undefined) settings.tonic = '0';
+    if(settings.anchorE === undefined) settings.anchorE = false;
+  }else if(nm === 'notes'){
+    if(!Array.isArray(obj)) return; notes = obj;
+  }else{
+    if(!Array.isArray(obj)) return; qlog = obj;
+  }
+  try{ localStorage.setItem(cloudKeyOf(nm), JSON.stringify(cloudGetVal(nm))); }catch(e){}
+}
+function cloudInit(){
+  setSyncText(CLOUD.status);
+  if(typeof claude === 'undefined' || !claude || !claude.use) return;
+  var names = ['stats', 'settings', 'notes', 'log'];
+  (async function(){
+    try{
+      var u = await claude.use('user'), d = await claude.use('db');
+      if(!u || !d){ return; }
+      var id = await u.id();
+      if(!id){ return; }
+      CLOUD.db = d; CLOUD.id = id;
+      var changed = false, upload = [];
+      for(var i=0;i<names.length;i++){
+        var nm = names[i];
+        var snap = await d.doc('data/users/' + id + '/' + nm).get();
+        var lts = meta[nm] || 0;
+        if(snap.exists){
+          var data = snap.data() || {}, cts = data.ts || 0;
+          if(cts > lts){
+            try{ cloudApply(nm, JSON.parse(data.json)); meta[nm] = cts; changed = true; }catch(e){}
+          }else if(lts > cts){ upload.push(nm); }
+        }else if(lts > 0){ upload.push(nm); }
+      }
+      try{ localStorage.setItem(META_KEY, JSON.stringify(meta)); }catch(e){}
+      CLOUD.ready = true;
+      upload.forEach(function(nm){ cloudQueue(nm); });
+      if(changed){ applySettings(); buildPairList(); renderNoteList(); renderHome(); }
+      setSyncText('クラウド保存につながりました。以後の記録は、ブラウザを閉じても残ります。');
+    }catch(e){
+      setSyncText('クラウド保存につながりませんでした。この端末のブラウザにだけ保存しています。「記録を書き出す」でバックアップを取ってください。');
+    }
+  })();
+}
+
+// ============ 記録の書き出し ============
+function pad2(n){ return ('0' + n).slice(-2); }
+function fmtT(t){ var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function buildReport(){
+  var L = [], now = new Date();
+  L.push('【半音トレーニング記録】' + now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()));
+  L.push('');
+  L.push('■ 種類別の正解率（累計）');
+  Object.keys(stats.byKey).forEach(function(k){
+    var b = stats.byKey[k]; if(!b.n) return;
+    var line = keyLabel(k) + '：' + b.ok + '/' + b.n + '（' + Math.round(b.ok / b.n * 100) + '%）';
+    var weak = [];
+    Object.keys(b.t || {}).forEach(function(tn){ var e = b.t[tn]; if(e.n >= 2 && e.ok / e.n < 0.8) weak.push(tn + ' ' + e.ok + '/' + e.n); });
+    if(weak.length) line += '　苦手：' + weak.join('、');
+    L.push(line);
+  });
+  L.push('');
+  L.push('■ ステージ直近の成績（合格目安：直近20問で80%）');
+  STAGES.forEach(function(st){
+    var h = histOf(st.id), a = histAcc(st.id);
+    L.push(st.name + '：' + (h.length ? '直近' + h.length + '問 ' + Math.round(a * 100) + '%' + (stagePassed(st.id) ? '（合格）' : '') : '未着手'));
+  });
+  var lk = Object.keys(stats.lessons || {});
+  if(lk.length){
+    L.push(''); L.push('■ 学習編（例題10問の最高点／回数）');
+    lk.forEach(function(k){ L.push(k + '：最高 ' + stats.lessons[k].best + '/10、' + stats.lessons[k].n + '回'); });
+  }
+  var days = {};
+  qlog.forEach(function(e){ var d = new Date(e.t), key = (d.getMonth() + 1) + '/' + d.getDate(); var x = days[key] || (days[key] = {n:0, ok:0}); x.n++; x.ok += e.ok; });
+  var dk = Object.keys(days);
+  if(dk.length){
+    L.push(''); L.push('■ 日別（直近の記録分）');
+    dk.slice(-10).forEach(function(k){ L.push(k + '：' + days[k].ok + '/' + days[k].n + '（' + Math.round(days[k].ok / days[k].n * 100) + '%）'); });
+  }
+  var conf = {};
+  qlog.forEach(function(e){ if(!e.ok){ var key = keyLabel(e.k) + '｜正解 ' + e.c + ' → 答え ' + e.a; conf[key] = (conf[key] || 0) + 1; } });
+  var ck = Object.keys(conf).sort(function(a, b){ return conf[b] - conf[a]; }).slice(0, 20);
+  L.push(''); L.push('■ よく間違える組み合わせ（上位）');
+  if(!ck.length) L.push('（まだありません）');
+  ck.forEach(function(k){ L.push(k + '：' + conf[k] + '回'); });
+  var miss = qlog.filter(function(e){ return !e.ok; }).slice(-60).reverse();
+  L.push(''); L.push('■ 直近の間違い（新しい順、最大60件）');
+  if(!miss.length) L.push('（まだありません）');
+  miss.forEach(function(e){ L.push(fmtT(e.t) + '　' + keyLabel(e.k) + '　正解 ' + e.c + ' → 答え ' + e.a); });
+  var wk = Object.keys(stats.words || {});
+  if(wk.length){
+    L.push(''); L.push('■ 自分のメモ');
+    wk.forEach(function(k){ L.push(keyLabel(k) + '：' + stats.words[k]); });
+  }
+  if(notes.length){
+    L.push(''); L.push('■ 耳コピノート（新しい順、最大15件）');
+    notes.slice().reverse().slice(0, 15).forEach(function(nt){
+      L.push(nt.date + '　' + (nt.title || '（無題）') + '　' + nt.exact + '/' + nt.n + '（半音ずれ ' + nt.semi + '、それ以上 ' + nt.other + '）' + (typeof nt.tries === 'number' ? '　試行錯誤 ' + nt.tries + '回' : ''));
+    });
+  }
+  return L.join('\n');
+}
+function allDataJson(){ return JSON.stringify({v:1, stats:stats, settings:settings, notes:notes, log:qlog}); }
+function exMsg(t){ $('exMsg').textContent = t; }
+function exFileName(ext, base){ var d = new Date(); return base + '_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '_RM.' + ext; }
+async function exSave(base, ext, data){
+  try{
+    var dl = (typeof claude !== 'undefined' && claude && claude.use) ? await claude.use('downloads') : null;
+    if(!dl){ exMsg('この画面ではファイル保存が使えません。「コピーする」か、表示したJSONを手でコピーしてください。'); return; }
+    await dl.save({filename:exFileName(ext, base), data:data});
+    exMsg('保存しました。');
+  }catch(e){ exMsg('保存されませんでした。「コピーする」を使ってください。'); }
+}
+function openExport(){
+  $('exText').value = buildReport();
+  setSyncText(CLOUD.status);
+  exMsg('');
+  show('export');
+}
+$('btnExport').addEventListener('click', openExport);
+$('exRefresh').addEventListener('click', function(){ $('exText').value = buildReport(); exMsg('更新しました。'); });
+$('exCopy').addEventListener('click', function(){
+  var ta = $('exText'); ta.focus(); ta.select();
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  if(!ok && navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){ exMsg('コピーしました。チャットに貼り付けてください。'); }, function(){ exMsg('自動コピーできませんでした。選択された文字を、手でコピーしてください。'); });
+    return;
+  }
+  exMsg(ok ? 'コピーしました。チャットに貼り付けてください。' : '自動コピーできませんでした。選択された文字を、手でコピーしてください。');
+});
+$('exSaveTxt').addEventListener('click', function(){ exSave('SemitoneTrainer_Log', 'txt', $('exText').value); });
+$('exJsonShow').addEventListener('click', function(){ $('exJson').value = allDataJson(); $('exJson').focus(); $('exJson').select(); exMsg('全データを表示しました。'); });
+$('exSaveJson').addEventListener('click', function(){ exSave('SemitoneTrainer_Backup', 'json', allDataJson()); });
+$('exRestore').addEventListener('click', function(){
+  var obj = null;
+  try{ obj = JSON.parse($('exJson').value); }catch(e){ obj = null; }
+  if(!obj || !obj.stats || !obj.stats.byKey){ exMsg('復元できませんでした。バックアップのJSONを、そのまま貼り付けてください。'); return; }
+  cloudApply('stats', obj.stats); saveJSON('semitone_trainer_stats_v2', stats);
+  if(obj.settings){ cloudApply('settings', obj.settings); saveJSON('semitone_trainer_settings_v2', settings); }
+  if(obj.notes){ cloudApply('notes', obj.notes); saveJSON('semitone_trainer_notes_v2', notes); }
+  if(obj.log){ cloudApply('log', obj.log); saveJSON(LOG_KEY, qlog); }
+  applySettings(); buildPairList(); renderNoteList(); renderHome();
+  $('exText').value = buildReport();
+  exMsg('復元しました。');
+});
+cloudInit();
+
+$('btnToTutorial').addEventListener('click', function(){ buildTutorial(); show('tutorial'); });
+$('tuBase').addEventListener('click', function(){ var b = tutBase(); ac(); playSeq([{m:b, t:0, d:3.0}]); });
+$('tuScale').addEventListener('click', function(){
+  var b = tutBase(); ac();
+  var semis = [0, 2, 4, 5, 7, 9, 11, 12], list = [{m:b, t:0, d:semis.length * 0.9 + 1}];
+  semis.forEach(function(x, i){ list.push({m:b + x, t:0.8 + i * 0.9, d:0.8}); });
+  playSeq(list);
+});
+$('tuStart').addEventListener('click', function(){ plan = null; startRound({stage:'d1', count:parseInt(settings.count, 10), label:'⓪-1 ドレミファソ（度数当て）'}); });
+$('guideToggle').addEventListener('change', function(){
+  settings.showGuide = $('guideToggle').checked; saveJSON(SET_KEY, settings);
+  if(round) renderGuide(round.qs[round.i]);
+});
+$('btnToNotes').addEventListener('click', function(){ renderNoteList(); show('notes'); });
+$('btnFree').addEventListener('click', function(){ renderFree(); show('free'); });
+$('freePair').addEventListener('change', renderFree);
+$('btnStats').addEventListener('click', function(){ renderStats(); show('stats'); });
+var resetTimer = null;
+$('btnStatsReset').addEventListener('click', function(){
+  var b = $('btnStatsReset');
+  if(!resetTimer){
+    b.textContent = '本当に消す（もう一度押す）';
+    resetTimer = setTimeout(function(){ resetTimer = null; b.textContent = '記録を消す'; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetTimer = null;
+  b.textContent = '記録を消す';
+  stats = {byKey:{}, hist:{}, words:{}, focus:{}, lessons:{}}; saveJSON(STAT_KEY, stats); renderStats(); renderHome();
+});
+var homes = document.querySelectorAll('.toHome');
+for(var h=0;h<homes.length;h++){
+  homes[h].addEventListener('click', function(){ plan = null; renderHome(); show('home'); });
+}
+$('btnReplay').addEventListener('click', function(){ if(round) playQuestion(round.qs[round.i]); });
+$('btnTonic').addEventListener('click', function(){ if(round) playTonicOnly(round.qs[round.i].base); });
+$('btnNext').addEventListener('click', nextQuestion);
+$('btnQuit').addEventListener('click', function(){ saveWord(); plan = null; renderHome(); show('home'); });
+$('btnCompareAB').addEventListener('click', function(){ if(round) playBoth(round.qs[round.i]); });
+$('wordInput').addEventListener('change', saveWord);
+$('btnFocusPractice').addEventListener('click', function(){
+  var ids = Object.keys(stats.focus).filter(function(k){ return pairById(k); });
+  if(!ids.length) return;
+  plan = null;
+  startRound({stage:'s3', count:10, label:'重点ペアの練習', onlyPairs:ids});
+});
+$('btnAgain').addEventListener('click', function(){ startRound(round.cfg); });
+$('btnNextPlan').addEventListener('click', nextPlan);
+$('btnResNotes').addEventListener('click', function(){ plan = null; renderNoteList(); show('notes'); });
+$('tabEx').addEventListener('click', function(){ setNoteMode(true); });
+$('tabFree').addEventListener('click', function(){ setNoteMode(false); });
+$('exLevel').addEventListener('change', fillExSel);
+$('exSel').addEventListener('change', loadExample);
+$('btnExPlay').addEventListener('click', function(){
+  if(!curEx) return;
+  ac();
+  playMelody(fixedBase(), curEx.semis, parseFloat($('exSpeed').value) || 0.6);
+});
+$('btnExHint').addEventListener('click', function(){
+  if(!curEx) return;
+  var hs = exHintList(curEx);
+  if(hintShown < hs.length) hintShown++;
+  $('exHints').textContent = hs.slice(0, hintShown).join('　／　');
+});
+$('btnCompare').addEventListener('click', compareNotes);
+buildKeys();
+$('flatNotation').addEventListener('change', function(){ refreshKeys(); renderSeq(); });
+$('btnBTonic').addEventListener('click', function(){ ac(); playTonicOnly(builderBase()); });
+$('btnSeqPlay').addEventListener('click', function(){ if(seq.length){ ac(); playMelody(builderBase(), seq, stepSec()); } });
+$('btnSeqBoth').addEventListener('click', function(){
+  if(curEx && seq.length){ ac(); playMelodyThen(builderBase(), curEx.semis, seq, stepSec()); }
+});
+$('btnSeqUndo').addEventListener('click', function(){ seq.pop(); renderSeq(); });
+$('btnSeqClear').addEventListener('click', function(){ seq = []; renderSeq(); });
+$('btnSeqToAns').addEventListener('click', function(){ $('noteGuess').value = seq.map(nameOfSemi).join(' '); });
+$('btnTryPlus').addEventListener('click', function(){ tries++; updateTry(); });
+$('btnTryMinus').addEventListener('click', function(){ if(tries > 0) tries--; updateTry(); });
+fillExLevels();
+setNoteMode(true);
+$('btnSaveNote').addEventListener('click', function(){
+  if(!lastCompare) return;
+  lastCompare.tries = tries;
+  notes.push(lastCompare);
+  saveJSON(NOTE_KEY, notes);
+  tries = 0; updateTry();
+  lastCompare = null;
+  $('btnSaveNote').disabled = true;
+  renderNoteList();
+});
+
+document.addEventListener('keydown', function(e){
+  if($('quiz').classList.contains('hidden') || !round) return;
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+    if(e.target.id === 'wordInput' && e.key === 'Enter'){ nextQuestion(); }
+    return;
+  }
+  if(/^[1-4]$/.test(e.key)){
+    var q = round.qs[round.i];
+    if(q.type === 'near' || q.type === 'chain') return;
+    var idx = parseInt(e.key, 10) - 1;
+    if(idx < q.names.length) answer(idx);
+  }else if(e.key === 'r' || e.key === 'R'){
+    playQuestion(round.qs[round.i]);
+  }else if(e.key === 'Enter'){
+    nextQuestion();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
