@@ -307,6 +307,15 @@ summary{cursor:pointer;color:var(--sub);font-size:.9rem}
         <label class="opt" style="font-size:13px"><input type="checkbox" id="guideToggle" checked> 表示する</label>
       </div>
       <div id="guideBody" class="hint" style="margin-top:6px"></div>
+      <div id="wordsBox" class="hint" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+        <b>あなたの言葉</b>（自分で書き換えられます）
+        <div id="wordsList" style="margin:4px 0"></div>
+        <div class="row" style="margin-top:6px">
+          <select id="wordsKey"></select>
+          <input type="text" id="wordsText" placeholder="この音の、自分の言葉" style="flex:1;min-width:140px">
+          <button id="wordsSave">保存</button>
+        </div>
+      </div>
     </div>
     <div class="row" id="choices"></div>
     <div id="feedback" class="feedback hidden"></div>
@@ -689,7 +698,8 @@ function readSettings(){
     tonic: $('tonic').value,
     anchorE: $('anchorE').checked,
     unlockAll: $('unlockAll').checked,
-    showGuide: settings.showGuide
+    showGuide: settings.showGuide,
+    words: settings.words
   };
   saveJSON(SET_KEY, settings);
   renderHome();
@@ -816,6 +826,35 @@ function buildTutorial(){
     pr.appendChild(b);
   });
 }
+var WORDS_KEYS = ['共通', 'ド', 'レ', 'ミ', 'ファ', 'ソ', 'ラ', 'シ'];
+var WORDS_DEFAULT = {
+  '共通': '迷ったら、ドレミと頭の中で唱えながら聞き、鳴った音とずれるかどうかで判別する。',
+  'ミ': 'ドから見て、落ち着く感じ（クラシックの終わりのよう）。ただし、ドと調和していない感覚もある。',
+  'ファ': 'ポップスの「ちゃんちゃん」のような感じ（ポルコ・ロッソ「Furioso」の最後の部分のよう）。'
+};
+function ensureWords(){
+  if(!settings.words || typeof settings.words !== 'object'){
+    settings.words = JSON.parse(JSON.stringify(WORDS_DEFAULT));
+    saveJSON(SET_KEY, settings);
+  }
+}
+function renderWords(){
+  ensureWords();
+  var box = $('wordsList'); box.innerHTML = '';
+  WORDS_KEYS.forEach(function(k){
+    var t = settings.words[k];
+    if(!t) return;
+    var l = document.createElement('div');
+    l.textContent = (k === '共通' ? '' : k + '：') + t;
+    box.appendChild(l);
+  });
+  var sel = $('wordsKey');
+  if(!sel.options.length){
+    WORDS_KEYS.forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = k === '共通' ? '共通（やり方）' : k; sel.appendChild(o); });
+    sel.addEventListener('change', function(){ $('wordsText').value = settings.words[sel.value] || ''; });
+  }
+  $('wordsText').value = settings.words[sel.value] || '';
+}
 function renderGuide(q){
   var g = $('degGuide');
   var on = q && q.type === 'deg';
@@ -831,6 +870,7 @@ function renderGuide(q){
     l.textContent = d.n + '：' + d.t;
     body.appendChild(l);
   });
+  renderWords();
 }
 var IV_INFO = {
   1:'半音1個：隣どうしで、狭くてぶつかる感じ。',
@@ -2290,6 +2330,12 @@ $('tuScale').addEventListener('click', function(){
   playSeq(list);
 });
 $('tuStart').addEventListener('click', function(){ plan = null; startRound({stage:'d1', count:parseInt(settings.count, 10), label:'⓪-1 ドレミファソ（度数当て）'}); });
+$('wordsSave').addEventListener('click', function(){
+  ensureWords();
+  var k = $('wordsKey').value, v = $('wordsText').value.trim();
+  if(v){ settings.words[k] = v; } else { delete settings.words[k]; }
+  saveJSON(SET_KEY, settings); renderWords();
+});
 $('guideToggle').addEventListener('change', function(){
   settings.showGuide = $('guideToggle').checked; saveJSON(SET_KEY, settings);
   if(round) renderGuide(round.qs[round.i]);
