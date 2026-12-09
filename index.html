@@ -1054,6 +1054,25 @@ function makeChainQuestions(n, id){
   }
   return out;
 }
+// 実践編：同じ幅（ずれ半音数）が偏らないよう、上限（問題数÷種類+1）を超えたら作り直す
+function makeChainBalanced(n, id){
+  var seen = {}, i, qs, k, cap, best = null, bestW = 99, m, w;
+  function counts(list){
+    var c = {}, mx = 0, cnt = 0;
+    list.forEach(function(q){ if(q.isReturn) return; cnt++; c[q.semis] = (c[q.semis] || 0) + 1; if(c[q.semis] > mx) mx = c[q.semis]; });
+    return {max:mx, n:cnt};
+  }
+  for(i=0;i<60;i++){ makeChainQuestions(n, id).forEach(function(q){ if(!q.isReturn) seen[q.semis] = 1; }); }
+  k = Object.keys(seen).length;
+  for(i=0;i<400;i++){
+    qs = makeChainQuestions(n, id);
+    w = counts(qs); m = w.n;
+    cap = (k <= 1) ? m : Math.max(2, Math.floor(m / k) + 1);
+    if(w.max <= cap) return qs;
+    if(w.max < bestW){ bestW = w.max; best = qs; }
+  }
+  return best;
+}
 // コントラバスの実際の開放弦：ミ=E1・ラ=A1 は、レ=D2・ソ=G2 より低い
 function openMidi(c0, pc){ return c0 + pc - ((pc === 4 || pc === 9) ? 12 : 0); }
 function anchorPcs(){ return settings.anchorE ? [2, 4, 7, 9] : [2, 7, 9]; }
@@ -1170,7 +1189,7 @@ function startRound(cfg){
   ac();
   round = {cfg:cfg, qs:[], i:0, score:0, log:[], answered:false, base:cfg.count, retryN:0, retryOk:0};
   if(cfg.stage === 'chain' || cfg.stage === 'chainS' || cfg.stage === 'chainW'){
-    round.qs = makeChainQuestions(cfg.count, cfg.stage);
+    round.qs = makeChainBalanced(cfg.count, cfg.stage);
     round.base = round.qs.length;
   }else{
     round.qs = makeQuestionsBalanced(cfg);
@@ -1200,14 +1219,14 @@ function qGroup(q){
 function makeQuestionsBalanced(cfg){
   var n = cfg.count, qs = [], counts = {}, groups = {}, last = null, i, q, g, tries;
   // 種類数の見当をつける（サンプリングして数える）
-  for(i=0;i<60;i++){ groups[qGroup(makeQuestion(cfg))] = 1; }
+  for(i=0;i<400;i++){ groups[qGroup(makeQuestion(cfg))] = 1; }
   var k = Object.keys(groups).length;
-  var cap = (k <= 1) ? n : (k <= 4 ? Math.ceil(n / k) : Math.ceil(n / k) + 1);
+  var cap = (k <= 1) ? n : Math.floor(n / k) + 1;
   for(i=0;i<n;i++){
     tries = 0;
     do{
       q = makeQuestion(cfg); g = qGroup(q); tries++;
-    }while(k > 1 && tries < 80 && ((counts[g] || 0) >= cap || (k >= 3 && g === last)));
+    }while(k > 1 && tries < 200 && ((counts[g] || 0) >= cap || (tries < 40 && k >= 3 && g === last)));
     counts[g] = (counts[g] || 0) + 1; last = g; qs.push(q);
   }
   return qs;
