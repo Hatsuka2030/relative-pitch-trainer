@@ -1173,7 +1173,7 @@ function startRound(cfg){
     round.qs = makeChainQuestions(cfg.count, cfg.stage);
     round.base = round.qs.length;
   }else{
-    for(var i=0;i<cfg.count;i++){ round.qs.push(makeQuestion(cfg)); }
+    round.qs = makeQuestionsBalanced(cfg);
   }
   var bn = $('planBanner');
   if(plan){
@@ -1185,6 +1185,32 @@ function startRound(cfg){
   }
   show('quiz');
   showQuestion();
+}
+
+// 同じ幅（同じ答えの種類）が1ラウンドに偏りすぎないよう、1種類あたりの出題数に上限をつける
+function qGroup(q){
+  if(q.type === 'deg') return 'deg' + q.degs[q.correct];
+  if(q.type === 's1') return 's1_' + q.iv;
+  if(q.type === 'triad') return 'tri' + (q.major ? 1 : 0);
+  if(q.type === 'near') return 'near' + q.nearMin;
+  if(q.type === 'open') return 'open' + q.correct;
+  if(q.type === 'pair') return 'pair' + q.key;
+  return q.type + q.correct;
+}
+function makeQuestionsBalanced(cfg){
+  var n = cfg.count, qs = [], counts = {}, groups = {}, last = null, i, q, g, tries;
+  // 種類数の見当をつける（サンプリングして数える）
+  for(i=0;i<60;i++){ groups[qGroup(makeQuestion(cfg))] = 1; }
+  var k = Object.keys(groups).length;
+  var cap = (k <= 1) ? n : (k <= 4 ? Math.ceil(n / k) : Math.ceil(n / k) + 1);
+  for(i=0;i<n;i++){
+    tries = 0;
+    do{
+      q = makeQuestion(cfg); g = qGroup(q); tries++;
+    }while(k > 1 && tries < 80 && ((counts[g] || 0) >= cap || (k >= 3 && g === last)));
+    counts[g] = (counts[g] || 0) + 1; last = g; qs.push(q);
+  }
+  return qs;
 }
 
 function titleFor(q){
