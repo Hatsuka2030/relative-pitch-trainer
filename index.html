@@ -2370,7 +2370,7 @@ function buildReport(){
   qlog.forEach(function(e){ if(!e.b) return; var g = bs[e.b] || (bs[e.b] = {n:0, ok:0}); g.n++; g.ok += e.ok; });
   var bk = Object.keys(bs);
   if(bk.length){
-    L.push(''); L.push('■ 基準音（開放弦）別の正解率（度数当て・ステージ・学習編の合計）');
+    L.push(''); L.push('■ 基準音別の正解率（度数当て・ステージ・学習編の合計）');
     bk.sort().forEach(function(k){ L.push(k + '：' + bs[k].ok + '/' + bs[k].n + '（' + Math.round(bs[k].ok / bs[k].n * 100) + '%）'); });
   }
   var wk = Object.keys(stats.words || {});
