@@ -826,7 +826,7 @@ function buildTutorial(){
     pr.appendChild(b);
   });
 }
-var WORDS_KEYS = ['共通', 'ド', 'レ', 'ミ', 'ファ', 'ソ', 'ラ', 'シ'];
+var WORDS_KEYS = ['共通', 'ド', 'レ', '♭ミ', 'ミ', 'ファ', 'ソ', 'ラ', 'シ'];
 var WORDS_DEFAULT = {
   '共通': '迷ったら、ドレミと頭の中で唱えながら聞き、鳴った音とずれるかどうかで判別する。',
   'ミ': 'ドから見て、落ち着く感じ（クラシックの終わりのよう）。ただし、ドと調和していない感覚もある。',
@@ -908,8 +908,16 @@ var IV_SONG = {
 var LESSON_SETS = [
   {id:'W', name:'全音のみ（偶数の離れ方）', desc:'全音（半音2個）だけを積み重ねてできる離れ方です。実際の旋律でよく出るのは2個と4個分なので、レッスン1はこの2つだけです。6個分は発展です。', lessons:[[2,4],[2,4,6]]},
   {id:'H', name:'半音のみ（奇数の離れ方）', desc:'半音が1個はさまる離れ方です。旋律によく出る1・3・5・7個分だけを扱います。', lessons:[[1,3,5],[3,5,7],[1,5,7],[1,3,7]]},
-  {id:'M', name:'混在（全音と半音が混ざる）', desc:'偶数と奇数の離れ方が混ざります。旋律によく出る1〜5・7個分の中から、組み合わせを変えて出題します。', lessons:[[1,2,3],[2,3,4],[3,4,5],[4,5,7],[1,2,4],[2,5,7]]}
+  {id:'M', name:'混在（全音と半音が混ざる）', desc:'偶数と奇数の離れ方が混ざります。旋律によく出る1〜5・7個分の中から、組み合わせを変えて出題します。', lessons:[[1,2,3],[2,3,4],[3,4,5],[4,5,7],[1,2,4],[2,5,7]]},
+  {id:'D', name:'度数の言葉で聞く（ド→♭ミ・ミ・ファ・ソ）', desc:'基準音を「ド」として、上へ動く音を「ド→ミ」「ド→ファ」などの度数で聞き分けます。度数当てで作った自分の言葉が、答えのあとに出ます。基準音は固定です。', lessons:[[3,4],[5,7],[3,4,5,7]]}
 ];
+var DEGWORD = {3:'♭ミ', 4:'ミ', 5:'ファ', 7:'ソ'};
+var DEG_FALLBACK = {3:'ミより暗く、少し悲しい感じ。', 4:'落ち着く感じ。', 5:'宙ぶらりんで、ミやソに動きたくなる感じ。', 7:'力強く安定した感じ。'};
+function degLine(d){
+  var k = DEGWORD[d]; if(!k) return '';
+  ensureWords();
+  return 'ド→' + k + '：' + (settings.words[k] || DEG_FALLBACK[d]);
+}
 var lesson = null;
 function lessonId(si, li){ return LESSON_SETS[si].id + (li + 1); }
 function lessonBase(){
@@ -957,7 +965,7 @@ function openLesson(si, li){
   lesson = {si:si, li:li, id:lessonId(si, li), ds:set.lessons[li], qs:[], i:0, score:0, miss:{}, answered:false};
   $('lsTitle').textContent = set.name + '：レッスン' + (li + 1);
   $('lsDesc').textContent = set.desc;
-  $('lsBaseMode').value = (li >= 2) ? 'vary' : 'fixed';
+  $('lsBaseMode').value = (set.id !== 'D' && li >= 2) ? 'vary' : 'fixed';
   $('lsPhaseA').classList.remove('hidden'); $('lsPhaseB').classList.add('hidden'); $('lsPhaseC').classList.add('hidden');
   var ex = $('lsExamples'); ex.innerHTML = '';
   lesson.ds.forEach(function(d){
@@ -966,6 +974,7 @@ function openLesson(si, li){
     var t = document.createElement('div'); t.innerHTML = '<b>半音' + d + '個分</b>';
     var hh = document.createElement('div'); hh.className = 'hint'; hh.textContent = IV_INFO[d];
     meta.appendChild(t); meta.appendChild(hh);
+    if(degLine(d)){ var dl = document.createElement('div'); dl.className = 'hint'; dl.textContent = '（上へ）' + degLine(d); meta.appendChild(dl); }
     [[1, 'up'], [-1, 'down']].forEach(function(x){
       if(IV_SONG[x[1]][d]){
         var sg = document.createElement('div'); sg.className = 'hint';
@@ -999,7 +1008,7 @@ function lessonShowQ(){
   lesson.ds.forEach(function(d){
     [[1, '↑'], [-1, '↓']].forEach(function(x){
       var b = document.createElement('button'); b.textContent = '半音' + d + x[1];
-      b.addEventListener('click', function(){ ac(); playSeq(lessonSeq(lessonBase(), d, x[0])); });
+      b.addEventListener('click', function(){ ac(); playSeq(lessonSeq(q.base, d, x[0])); });
       ref.appendChild(b);
     });
   });
@@ -1022,7 +1031,7 @@ function lessonAnswer(d){
   if(ok) lesson.score++; else lesson.miss[q.d + '→' + d] = (lesson.miss[q.d + '→' + d] || 0) + 1;
   var fb = $('lsFeedback');
   fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
-  fb.textContent = (ok ? '正解：' : '不正解：') + dirText(q.dir) + '半音' + q.d + '個分。' + IV_INFO[q.d] + (ok ? '' : '（あなたの答え：半音' + d + '個分）');
+  fb.textContent = (ok ? '正解：' : '不正解：') + dirText(q.dir) + '半音' + q.d + '個分。' + IV_INFO[q.d] + (ok ? '' : '（あなたの答え：半音' + d + '個分）') + (q.dir > 0 && degLine(q.d) ? '　' + degLine(q.d) : '') + (!ok && q.dir > 0 && degLine(d) ? '　［あなたの答えの方：' + degLine(d) + '］' : '');
   var btns = $('lsChoices').querySelectorAll('button');
   for(var i=0;i<btns.length;i++) btns[i].disabled = true;
   ac();
