@@ -83,6 +83,12 @@ summary{cursor:pointer;color:var(--sub);font-size:.9rem}
 
   <!-- ホーム -->
   <section id="home">
+    <div class="card" id="nextCard">
+      <h2>今日の次の一手</h2>
+      <div id="nextList"></div>
+      <div class="hint" style="margin-top:8px">記録から自動で決めています。うまくいかないときや、感覚で迷ったときは、「記録を書き出す」をチャットに貼って相談してください。</div>
+    </div>
+
     <div class="card">
       <h2>【学習編】離れ方を知る（先にここから）</h2>
       <div class="hint" style="margin-bottom:8px">基準音から「半音何個分」離れた音がどう聞こえるかを、先に聴いて知り、直後の例題10問で確かめます。下の実践編は、ここで知識を入れたあとの演習です。数週間ごとに、実際の曲のサビ2小節を耳コピして、耳コピノートで結果を確かめ、ここの練習が効いているかを確認してください。</div>
@@ -713,7 +719,96 @@ function applySettings(){
   $('unlockAll').checked = !!settings.unlockAll;
 }
 
+function keyLabel(k){
+  var si = stageIndex(k);
+  if(si >= 0) return STAGES[si].name;
+  if(k.indexOf('lesson:') === 0) return '学習編 ' + k.slice(7);
+  return k;
+}
+function lessonFromId(id){
+  for(var si=0; si<LESSON_SETS.length; si++){
+    if(LESSON_SETS[si].id === id.charAt(0)){
+      var li = parseInt(id.slice(1), 10) - 1;
+      if(LESSON_SETS[si].lessons[li]) return {si:si, li:li};
+    }
+  }
+  return null;
+}
+function nextSteps(){
+  var out = [];
+  // 1) 同じ間違いが続いている練習
+  var byK = {};
+  qlog.forEach(function(e){ (byK[e.k] = byK[e.k] || []).push(e); });
+  var stuck = null;
+  Object.keys(byK).forEach(function(k){
+    if(stageIndex(k) < 0 && k.indexOf('lesson:') !== 0) return;
+    var recent = byK[k].slice(-40);
+    if(recent.length < 20) return;
+    var okN = 0, mis = {};
+    recent.forEach(function(e){ if(e.ok) okN++; else { var m = e.c + ' → ' + e.a; mis[m] = (mis[m] || 0) + 1; } });
+    if(okN / recent.length >= 0.75) return;
+    Object.keys(mis).forEach(function(m){
+      if(mis[m] >= 6 && (!stuck || mis[m] > stuck.n)){ stuck = {k:k, m:m, n:mis[m]}; }
+    });
+  });
+  if(stuck){
+    out.push({text:'「' + keyLabel(stuck.k) + '」で、同じ間違い（' + stuck.m + '）が直近40問のうち' + stuck.n + '回あります。同じ練習を重ねても、固まりにくい状態です。いったん休んで、「あなたの言葉」を見ながら学習編の「度数の言葉で聞く」をするか、「記録を書き出す」をチャットに貼って相談してください。', btn:null});
+  }
+  // 2) いまのステージ
+  var ci = currentStageIdx(), st = STAGES[ci];
+  if(!stagePassed(st.id)){
+    var h = histOf(st.id), a = histAcc(st.id);
+    var t = 'いまのステージ「' + st.name + '」を10問。';
+    t += h.length ? '直近' + h.length + '問で' + Math.round(a * 100) + '%です（合格は直近20問で80%以上）。' : 'まだ始めていません。';
+    out.push({text:t, btn:'練習する', fn:function(){ plan = null; startRound({stage:st.id, count:parseInt(settings.count, 10), label:st.name}); }});
+  }
+  // 3) 度数当てで苦手な音
+  ['d1', 'd2'].forEach(function(id){
+    var bk = stats.byKey[id]; if(!bk || !stagePassed(id) && histOf(id).length < PASS_MIN) return;
+    var worst = null;
+    Object.keys(bk.t).forEach(function(n){
+      var e = bk.t[n]; if(e.n < 8) return;
+      var r = e.ok / e.n; if(r < 0.8 && (!worst || r < worst.r)) worst = {n:n, r:r, c:e.n};
+    });
+    if(worst && out.length < 3){
+      out.push({text:'「' + keyLabel(id) + '」で、「' + worst.n + '」が' + Math.round(worst.r * 100) + '%（' + worst.c + '問中）です。「あなたの言葉」を見ながら、答える前に1秒だけ感じてみてください。', btn:'練習する', fn:function(){ plan = null; startRound({stage:id, count:parseInt(settings.count, 10), label:keyLabel(id)}); }});
+    }
+  });
+  // 4) 学習編：最高点が低いもの、未着手の度数の言葉
+  var weakL = null;
+  Object.keys(stats.lessons || {}).forEach(function(id){
+    var r = stats.lessons[id]; if(!r || r.best >= 9) return;
+    if(!weakL || r.best < weakL.best){ weakL = {id:id, best:r.best}; }
+  });
+  if(weakL && out.length < 3){
+    var lf = lessonFromId(weakL.id);
+    if(lf) out.push({text:'学習編 ' + weakL.id + ' の最高が' + weakL.best + '/10です。例題を聞き直してから、もう一度。', btn:'学ぶ', fn:function(){ openLesson(lf.si, lf.li); }});
+  }
+  if(out.length < 3 && !(stats.lessons && (stats.lessons.D1 || stats.lessons.D2 || stats.lessons.D3))){
+    out.push({text:'学習編「度数の言葉で聞く」で、ド→ミ・ファ・ソを、あなたの言葉と一緒に聞き分けます。', btn:'学ぶ', fn:function(){ openLesson(LESSON_SETS.length - 1, 0); }});
+  }
+  if(!out.length){
+    out.push({text:'すべてのステージに合格しています。耳コピノートで、実際の曲のサビ2小節を耳コピしてみてください。', btn:'耳コピノートへ', fn:function(){ renderNoteList(); show('notes'); }});
+  }
+  return out.slice(0, 3);
+}
+function renderNext(){
+  var box = $('nextList'); if(!box) return;
+  box.innerHTML = '';
+  nextSteps().forEach(function(it, i){
+    var d = document.createElement('div'); d.className = 'stage';
+    var meta = document.createElement('div'); meta.className = 'meta';
+    var t = document.createElement('div'); t.textContent = (i + 1) + '. ' + it.text;
+    meta.appendChild(t); d.appendChild(meta);
+    if(it.btn){
+      var b = document.createElement('button'); b.textContent = it.btn;
+      b.addEventListener('click', it.fn); d.appendChild(b);
+    }
+    box.appendChild(d);
+  });
+}
 function renderHome(){
+  renderNext();
   renderLessonList();
   var box = $('stageList');
   box.innerHTML = '';
