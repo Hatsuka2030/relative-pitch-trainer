@@ -534,8 +534,17 @@ var notes = loadJSON(NOTE_KEY, []);
 if(!Array.isArray(notes)) notes = [];
 var qlog = loadJSON(LOG_KEY, []);
 if(!Array.isArray(qlog)) qlog = [];
-function logEntry(k, c, a, ok){
-  qlog.push({t:Date.now(), k:k, c:c, a:a, ok:ok ? 1 : 0});
+var BASE_JA = ['ド', '♯ド', 'レ', '♭ミ', 'ミ', 'ファ', '♯ファ', 'ソ', '♯ソ', 'ラ', '♭シ', 'シ'];
+var BASE_EN = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
+function baseName(m){
+  if(typeof m !== 'number' || isNaN(m)) return '';
+  var pc = ((m % 12) + 12) % 12;
+  return BASE_JA[pc] + '(' + BASE_EN[pc] + ')';
+}
+function logEntry(k, c, a, ok, base){
+  var en = {t:Date.now(), k:k, c:c, a:a, ok:ok ? 1 : 0};
+  var bn = baseName(base); if(bn) en.b = bn;
+  qlog.push(en);
   while(qlog.length > 600) qlog.shift();
   saveJSON(LOG_KEY, qlog);
 }
@@ -1122,7 +1131,7 @@ function lessonAnswer(d){
   if(lesson.answered) return;
   lesson.answered = true;
   var q = lesson.qs[lesson.i], ok = (d === q.d);
-  logEntry('lesson:' + lesson.id, dirText(q.dir) + '半音' + q.d, '半音' + d, ok);
+  logEntry('lesson:' + lesson.id, dirText(q.dir) + '半音' + q.d, '半音' + d, ok, q.base);
   if(ok) lesson.score++; else lesson.miss[q.d + '→' + d] = (lesson.miss[q.d + '→' + d] || 0) + 1;
   var fb = $('lsFeedback');
   fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
@@ -1435,7 +1444,7 @@ function showQuestion(){
 
 function record(q, ok){
   if(q.isRetry) return;
-  logEntry(q.key, q.names[q.correct], (q.type === 'near') ? (q.ansText || '') : (q.ansIdx != null ? q.names[q.ansIdx] : ''), ok);
+  logEntry(q.key, q.names[q.correct], (q.type === 'near') ? (q.ansText || '') : (q.ansIdx != null ? q.names[q.ansIdx] : ''), ok, (q.type === 'deg' || q.type === 'pair' || q.type === 's1' || q.type === 'triad') ? q.base : null);
   var s = stats.byKey[q.key] || (stats.byKey[q.key] = {n:0, ok:0, t:{}});
   s.n++; if(ok) s.ok++;
   var tn = q.names[q.correct];
@@ -2356,7 +2365,14 @@ function buildReport(){
   var miss = qlog.filter(function(e){ return !e.ok; }).slice(-60).reverse();
   L.push(''); L.push('■ 直近の間違い（新しい順、最大60件）');
   if(!miss.length) L.push('（まだありません）');
-  miss.forEach(function(e){ L.push(fmtT(e.t) + '　' + keyLabel(e.k) + '　正解 ' + e.c + ' → 答え ' + e.a); });
+  miss.forEach(function(e){ L.push(fmtT(e.t) + '　' + keyLabel(e.k) + '　正解 ' + e.c + ' → 答え ' + e.a + (e.b ? '　（基準：' + e.b + '）' : '')); });
+  var bs = {};
+  qlog.forEach(function(e){ if(!e.b) return; var g = bs[e.b] || (bs[e.b] = {n:0, ok:0}); g.n++; g.ok += e.ok; });
+  var bk = Object.keys(bs);
+  if(bk.length){
+    L.push(''); L.push('■ 基準音（開放弦）別の正解率（度数当て・ステージ・学習編の合計）');
+    bk.sort().forEach(function(k){ L.push(k + '：' + bs[k].ok + '/' + bs[k].n + '（' + Math.round(bs[k].ok / bs[k].n * 100) + '%）'); });
+  }
   var wk = Object.keys(stats.words || {});
   if(wk.length){
     L.push(''); L.push('■ 自分のメモ');
